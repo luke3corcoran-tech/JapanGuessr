@@ -4,11 +4,11 @@ Daily Japan trivia guessing game for a family learning about Japan. A beginner-f
 
 ## Audience and tone (decided)
 - Players know little about Japan and want to learn. Keep answers well known and hints friendly.
-- Hint 1 is a fair, interesting clue, not an obscure fact. Hint 5 is close to a giveaway.
+- Hint 1 says what kind of thing the answer is ("I'm a company that makes cars.") plus an easy clue. Hint 5 is close to a giveaway.
 - Every answer shows its Japanese name (`jp`) and a "Did you know?" fact (`learn`) when revealed.
 
 ## Game rules (decided)
-- 5 answers a day, always in this order: 🗾 Places, 🍣 Food, 🎎 Culture, 🏯 History, 🦌 Nature (animals, plants, nature). `GENRES` drives the count; nothing else is hard-coded to it.
+- 5 answers a day, always in this order: 🗾 Places, 🍣 Food, 🎎 Culture, 🏷️ Brands (famous Japanese companies), 🏠 Everyday (daily life: chopsticks, onsen, slippers…). History and Nature were tried and dropped as too hard for this family. `GENRES` drives the count; nothing else is hard-coded to it.
 - 5 hints per answer, green → red (`HEAT`). Players reveal hints when they want.
 - Letter blanks are shown from the start: word lengths only, first letters from hint 3, first and last letters at hint 5 (`blanks()`).
 - Unlimited guesses. Each wrong guess costs 2 points (`WRONG_PTS=2`); repeats are free. Guesses show as red/amber/green chips.
@@ -30,7 +30,7 @@ Daily Japan trivia guessing game for a family learning about Japan. A beginner-f
 - A hint must never contain the answer or an `alt`.
 
 ## Puzzles
-- `BANK` in `index.html`: 7 days (1–7 Dec 2026), each `[place, food, culture, history, nature]`. After day 7 it cycles back to day 1.
+- `BANK` in `index.html`: 7 days (1–7 Dec 2026), each `[place, food, culture, brand, everyday]`. After day 7 it cycles back to day 1.
 - Entry: `{a, p:[lat, lon, label] (optional), alt, jp, learn, h:[5 hints]}`. Hints are first person ("I'm…").
 - All facts are checked against Wikipedia before going live.
 - Puzzle number is days since 2026-12-01 (puzzle #1), using local midnight.
