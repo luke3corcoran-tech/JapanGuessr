@@ -12,7 +12,7 @@
    IDEA: hint cards dealt onto a table, vaguest first, against rolling green hills
    COLOUR and TYPE: deep bottle green, cream cards, gold for points, coral for misses; one accent per genre; Rubik headings, Inter body
    LAYOUT: one column: progress stepper, game card (genre + points meter, hint stack, guess box) */
-:root{color-scheme:dark;--bg1:#1f3263;--bg2:#131f42;--bg3:#0a1228;--ink:#f4f6f1;--mute:#b3bfdc;--red:#ff5d5d;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--cream:#f8f2e2;--creamInk:#1f2a24;--gold:#ffd166;--coral:#ff7a59;--amber:#ffb347;--ok:#9be36a;--music:#ff8fb8;--geo:#6fd0ff;--sport:#ffc24b}
+:root{color-scheme:dark;--bg1:#1f3263;--bg2:#131f42;--bg3:#0a1228;--ink:#f4f6f1;--mute:#b3bfdc;--red:#ff5d5d;--hist:#c7a4ff;--nature:#5fe0c8;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--cream:#f8f2e2;--creamInk:#1f2a24;--gold:#ffd166;--coral:#ff7a59;--amber:#ffb347;--ok:#9be36a;--music:#ff8fb8;--geo:#6fd0ff;--sport:#ffc24b}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg3)}
 body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip;background:radial-gradient(90% 60% at 50% -10%,#2c4a8c 0%,transparent 70%),linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-attachment:fixed}
@@ -103,6 +103,16 @@ button.link{background:none;border:0;color:var(--mute);min-height:36px;text-deco
 .reveal .jp{font:600 15px Inter,sans-serif;margin-top:4px}
 .blanks{text-align:center;font:700 clamp(20px,6vw,26px)/1.3 ui-monospace,monospace;color:var(--gold);letter-spacing:.02em;padding:4px 0;word-break:break-word}
 .blanks small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:2px}
+.word{background:rgba(199,164,255,.1);border:1px solid rgba(199,164,255,.4);border-radius:16px;padding:14px 16px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+.word>b{color:var(--hist);font:700 12px Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.wjp{font:700 clamp(30px,9vw,40px)/1.2 system-ui,sans-serif;margin-top:4px}
+.wro{font:700 18px Rubik,sans-serif}.wro span{font:500 14px Inter,sans-serif;color:var(--mute)}
+.wmean{font:600 16px Inter,sans-serif;color:var(--gold)}
+.word p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.word .say{margin-top:8px;min-height:38px;border-radius:99px}
+.quiz{display:flex;flex-direction:column;gap:10px;text-align:center}
+.quiz>b{font:600 15px Inter,sans-serif}.qok{color:var(--ok)}.qno{color:var(--amber)}
+.qopts{display:flex;flex-direction:column;gap:8px}
 .learn{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
 .learn b{display:block;color:var(--gold);font:700 13px Rubik,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 .reveal .where{font-size:13px;color:var(--mute);margin-top:4px}
@@ -113,9 +123,9 @@ button.link{background:none;border:0;color:var(--mute);min-height:36px;text-deco
 .panel{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 48px rgba(0,0,0,.28)}
 .panel h2{font:800 clamp(24px,7vw,30px)/1.1 Rubik,sans-serif;margin:0;text-wrap:balance}
 .panel p{margin:0}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tiles div{border-radius:16px;padding:14px 6px;text-align:center;background:color-mix(in srgb,var(--g) 14%,transparent);border:1px solid color-mix(in srgb,var(--g) 35%,transparent);font:700 13px Rubik;color:var(--g)}
-.tiles div span{display:block;font-size:28px;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tiles div{border-radius:16px;padding:14px 6px;text-align:center;background:color-mix(in srgb,var(--g) 14%,transparent);border:1px solid color-mix(in srgb,var(--g) 35%,transparent);font:700 11.5px Rubik;color:var(--g)}
+.tiles div span{display:block;font-size:24px;margin-bottom:4px}
 .rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;color:var(--mute)}
 .rules li{display:flex;gap:12px;align-items:flex-start}
 .rules li::before{content:counter(r);counter-increment:r;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Rubik;background:var(--gold);color:#3a2a00;margin-top:1px}
@@ -154,47 +164,65 @@ pre{background:rgba(0,0,0,.25);border-radius:14px;padding:12px 14px;margin:0;fon
 const POINTS=[100,80,60,40,20];           // points if solved on hint 1..5
 const HEAT=['#4cc96a','#a6d84a','#f4c430','#f7903a','#ef5048']; // hint 1..5: green → red as hints run out
 const WRONG_PTS=2,MIN_SOLVED=10;         // each wrong guess costs 2; a solved answer always keeps at least 10
+// Word of the day (one per day, cycles with BANK)
+const WORDS=[{"w": "Konnichiwa", "jp": "こんにちは", "mean": "Hello", "say": "kon-nee-chee-wah", "tip": "Used during the day. In the morning, say ohayō (good morning)."}, {"w": "Arigatō", "jp": "ありがとう", "mean": "Thank you", "say": "ah-ree-gah-toh", "tip": "Add gozaimasu (arigatō gozaimasu) to be extra polite."}, {"w": "Oishii", "jp": "おいしい", "mean": "Delicious", "say": "oy-shee", "tip": "Say it after a good meal; the cook will be delighted."}, {"w": "Kawaii", "jp": "かわいい", "mean": "Cute", "say": "kah-wah-ee", "tip": "You'll hear it everywhere, for anything from puppies to sweets."}, {"w": "Sumimasen", "jp": "すみません", "mean": "Excuse me / sorry", "say": "soo-mee-mah-sen", "tip": "Also used to call a waiter over in a restaurant."}, {"w": "Itadakimasu", "jp": "いただきます", "mean": "Said before eating", "say": "ee-tah-dah-kee-mahs", "tip": "It's a thank-you for the food, a bit like 'let's eat'."}, {"w": "Sayōnara", "jp": "さようなら", "mean": "Goodbye", "say": "sah-yoh-nah-rah", "tip": "It sounds quite final; friends usually say mata ne (see you)."}];
 const GENRES=[
   {key:'place',name:'Places',icon:'🗾',col:'var(--geo)'},
   {key:'food',name:'Food',icon:'🍣',col:'var(--music)'},
-  {key:'culture',name:'Culture',icon:'🎎',col:'var(--sport)'}
+  {key:'culture',name:'Culture',icon:'🎎',col:'var(--sport)'},
+  {key:'history',name:'History',icon:'🏯',col:'var(--hist)'},
+  {key:'nature',name:'Nature',icon:'🦌',col:'var(--nature)'}
 ];
 // ---- Puzzles: each day = [music, geography, sport]; each = {a: shown answer, alt: other accepted answers, h: 5 hints, vaguest first} ----
 const BANK=[
  [
   {a:"Mount Fuji",p:[35.361,138.727,"Honshu"],alt:["Fuji", "Fujisan", "Fuji-san", "Fujiyama", "Mt Fuji"],jp:"富士山 · Fuji-san",learn:"It became a UNESCO World Heritage Site in 2013, because of its importance in Japanese art and religion.",h:["I'm a volcano, and my last eruption was in 1707.", "On a clear day, you can see me from Tokyo, about 100 km away.", "I'm often painted with a snowy top in famous Japanese woodblock prints.", "At 3,776 m, I'm the tallest mountain in Japan.", "Japan's tallest and most famous mountain."]},
   {a:"Sushi",alt:[],jp:"寿司 · sushi",learn:"Sashimi (raw fish on its own) isn't sushi: sushi always includes vinegared rice.",h:["I started as a way of preserving fish in fermented rice.", "My rice is seasoned with vinegar.", "Nigiri and maki are two of my main styles.", "Some restaurants serve me on a conveyor belt.", "Vinegared rice with raw fish, often rolled in seaweed."]},
-  {a:"Sumo",p:[35.697,139.793,"Ryōgoku, Tokyo"],alt:["Sumo wrestling", "Sumou"],jp:"相撲 · sumō",learn:"Three of the six big tournaments each year are held in Tokyo's Ryōgoku Kokugikan arena.",h:["I'm Japan's national sport.", "My top wrestlers are called yokozuna.", "Before a bout, wrestlers throw salt to purify the ring.", "You lose if you step out of the ring or touch the ground with anything but your feet.", "Japanese wrestling between very large men in a ring."]}
+  {a:"Sumo",p:[35.697,139.793,"Ryōgoku, Tokyo"],alt:["Sumo wrestling", "Sumou"],jp:"相撲 · sumō",learn:"Three of the six big tournaments each year are held in Tokyo's Ryōgoku Kokugikan arena.",h:["I'm Japan's national sport.", "My top wrestlers are called yokozuna.", "Before a bout, wrestlers throw salt to purify the ring.", "You lose if you step out of the ring or touch the ground with anything but your feet.", "Japanese wrestling between very large men in a ring."]},
+  {a:"Shogun",alt:["Shōgun", "Shougun", "Shogunate"],jp:"将軍 · shōgun",learn:"The last shogun gave up power in 1867, and the emperor took back control.",h:["My full title meant 'commander-in-chief against the barbarians'.", "The emperor kept his title, but I held the real power.", "The Tokugawa family held my title for over 250 years.", "I was Japan's top military ruler, in charge of the samurai.", "The title of Japan's old military rulers, also the name of a hit TV series."]},
+  {a:"Cherry blossom",alt:["Sakura", "Cherry blossoms", "Cherry tree", "Cherry trees", "Hanami"],jp:"桜 · sakura",learn:"Cherry blossom viewing parties are called hanami.",h:["Weather forecasts track me as I move north across Japan each spring.", "People hold picnics under me in spring.", "I only last for about a week or two.", "I'm a pink or white flower.", "Japan's favourite spring flower, from a kind of fruit tree."]}
  ],
  [
   {a:"Tokyo",p:[35.682,139.759,"Tokyo"],alt:["Tokio", "Toukyou"],jp:"東京 · Tōkyō",learn:"Back in the 1700s, when it was still called Edo, it was already one of the largest cities in the world, with over a million people.",h:["My name means 'eastern capital'.", "I used to be called Edo.", "I hosted the Summer Olympics in 1964 and again in 2021.", "Shibuya, Shinjuku and Akihabara are all parts of me.", "The capital city of Japan."]},
   {a:"Ramen",alt:["Ramen noodles", "Raumen"],jp:"ラーメン · rāmen",learn:"Instant ramen was invented by Momofuku Ando in 1958.",h:["I came to Japan from China.", "My broth can be flavoured with soy sauce, miso, salt or pork bone.", "Sapporo is famous for its rich miso version of me.", "I'm often topped with sliced pork, a boiled egg and spring onion.", "A bowl of wheat noodles in hot broth."]},
-  {a:"Pokémon",alt:["Pokemon", "Pocket Monsters"],jp:"ポケモン · Pokemon",learn:"It's estimated to be the highest-grossing media franchise in the world.",h:["My creator, Satoshi Tajiri, loved collecting insects as a boy.", "I started as a pair of Game Boy games in 1996.", "My trainers catch wild creatures by throwing a special ball at them.", "Pikachu is my most famous character.", "The 'Gotta catch 'em all' game series."]}
+  {a:"Pokémon",alt:["Pokemon", "Pocket Monsters"],jp:"ポケモン · Pokemon",learn:"It's estimated to be the highest-grossing media franchise in the world.",h:["My creator, Satoshi Tajiri, loved collecting insects as a boy.", "I started as a pair of Game Boy games in 1996.", "My trainers catch wild creatures by throwing a special ball at them.", "Pikachu is my most famous character.", "The 'Gotta catch 'em all' game series."]},
+  {a:"The Tale of Genji",alt:["Tale of Genji", "Genji", "Genji Monogatari"],jp:"源氏物語 · Genji Monogatari",learn:"A scene from it appears on Japan's 2,000-yen banknote.",h:["I was written about 1,000 years ago by a lady at the emperor's court.", "My author is known as Murasaki Shikibu.", "I tell the life and loves of a handsome 'shining prince'.", "I'm often called the world's first novel.", "Japan's most famous classic novel, about a 'shining prince'."]},
+  {a:"Snow monkey",p:[36.733,138.462,"Jigokudani, Nagano"],alt:["Snow monkeys", "Japanese macaque", "Japanese macaques", "Macaque", "Macaques", "Monkey", "Monkeys"],jp:"ニホンザル · Nihonzaru",learn:"Some groups have learned to wash sweet potatoes in the sea before eating them.",h:["No other primate except humans lives further north than me.", "My face and bottom are red.", "In winter, my thick fur keeps me warm in the snow.", "At Jigokudani, near Nagano, I bathe in hot springs.", "Japan's red-faced primate, famous for bathing in hot springs."]}
  ],
  [
   {a:"Kyoto",p:[35.012,135.768,"Kyoto"],alt:["Kioto"],jp:"京都 · Kyōto",learn:"The Kyoto Protocol, a world agreement on climate change, was adopted here in 1997.",h:["My name simply means 'capital city'.", "I was Japan's capital for over a thousand years, until 1869.", "The Golden Pavilion and a huge wooden temple built on pillars are both here.", "Geisha still work in my Gion district.", "Japan's old imperial capital, famous for its temples and gardens."]},
   {a:"Tempura",alt:[],jp:"天ぷら · tenpura",learn:"The name may come from the Latin word 'tempora', linked to Christian fasting days.",h:["Portuguese missionaries are said to have brought me to Japan in the 1500s.", "I'm made with a light batter of flour, egg and ice-cold water.", "In Japan, I'm often put on top of a bowl of soba or udon noodle soup.", "I'm deep-fried and very crispy.", "Battered, deep-fried seafood and vegetables."]},
-  {a:"Samurai",alt:[],jp:"侍 · samurai",learn:"The word comes from an old verb meaning 'to serve'.",h:["I followed a code of honour called bushidō.", "In the late 1800s, Japan's new government took away my pay and my right to wear swords.", "I carried two swords, a long one and a short one.", "I was a warrior who served a lord.", "Japan's famous sword-carrying warriors of old."]}
+  {a:"Samurai",alt:[],jp:"侍 · samurai",learn:"The word comes from an old verb meaning 'to serve'.",h:["I followed a code of honour called bushidō.", "In the late 1800s, Japan's new government took away my pay and my right to wear swords.", "I carried two swords, a long one and a short one.", "I was a warrior who served a lord.", "Japan's famous sword-carrying warriors of old."]},
+  {a:"Commodore Perry",p:[35.240,139.720,"Uraga, near Tokyo"],alt:["Matthew Perry", "Perry", "Matthew C. Perry", "Black Ships", "Black ship"],jp:"ペリー · Perī",learn:"His ships were called the 'Black Ships' because of their dark hulls and smoke.",h:["I arrived in 1853 with a letter from the President of the United States.", "Japanese people called my dark, smoking warships 'kurofune'.", "My visit helped end over 200 years of Japan keeping most foreigners out.", "I was an American naval officer.", "The US commodore who pushed Japan to open up to trade in the 1850s."]},
+  {a:"Koi",p:[37.300,138.900,"Niigata"],alt:["Koi carp", "Nishikigoi", "Carp"],jp:"錦鯉 · nishikigoi",learn:"On Children's Day, families fly fish-shaped streamers called koinobori.",h:["Farmers in Niigata first bred my colourful kind in the 1800s.", "Some of me sell for over a million dollars.", "I can live for decades.", "I come in bright orange, white, black and gold.", "Colourful ornamental fish kept in Japanese garden ponds."]}
  ],
  [
   {a:"Osaka",p:[34.694,135.502,"Osaka"],alt:[],jp:"大阪 · Ōsaka",learn:"Osaka Castle was first built in 1583 by the warlord Toyotomi Hideyoshi.",h:["A famous saying claims my people love food so much they eat until they collapse.", "Takoyaki, little octopus balls, were invented here.", "Universal Studios Japan is here.", "I hosted the World Expo in 2025.", "Japan's third-largest city, in the Kansai region."]},
   {a:"Wasabi",alt:[],jp:"山葵 · wasabi",learn:"Its heat goes up your nose, rather than burning your tongue like chilli.",h:["I grow along cool mountain streams.", "My plant is in the same family as mustard.", "Real me is grated on a sharkskin grater.", "Much of me sold outside Japan is really horseradish dyed green.", "The hot green paste served with sushi."]},
-  {a:"Ninja",p:[34.769,136.130,"Iga, Mie"],alt:["Shinobi"],jp:"忍者 · ninja",learn:"The all-black costume mostly comes from theatre and films, not history.",h:["My skills included spying, sabotage and sneaking into castles.", "The Iga and Kōga areas were famous for training me.", "I worked in secret for lords during wars.", "Throwing stars, called shuriken, are linked with me.", "A secret agent of old Japan, usually shown dressed in black."]}
+  {a:"Ninja",p:[34.769,136.130,"Iga, Mie"],alt:["Shinobi"],jp:"忍者 · ninja",learn:"The all-black costume mostly comes from theatre and films, not history.",h:["My skills included spying, sabotage and sneaking into castles.", "The Iga and Kōga areas were famous for training me.", "I worked in secret for lords during wars.", "Throwing stars, called shuriken, are linked with me.", "A secret agent of old Japan, usually shown dressed in black."]},
+  {a:"The Great Wave",alt:["Great Wave", "Great Wave off Kanagawa", "The Great Wave off Kanagawa"],jp:"神奈川沖浪裏 · Kanagawa-oki Nami Ura",learn:"A new imported paint, Prussian blue, helped give it its famous colour.",h:["I was printed from carved wooden blocks around 1831.", "I'm part of a series called 'Thirty-six Views of Mount Fuji'.", "Three boats are caught beneath me.", "The artist Hokusai made me.", "A famous Japanese print of a huge, clawing blue wave."]},
+  {a:"Shiba Inu",alt:["Shiba", "Shiba Inus", "Shiba dog"],jp:"柴犬 · shiba inu",learn:"The Dogecoin cryptocurrency was named after the meme.",h:["I'm one of the oldest dog breeds in Japan.", "I nearly died out during the Second World War.", "I'm small, with a curly tail and a fox-like face.", "A photo of me became the famous 'Doge' meme.", "A small, fox-like Japanese dog breed."]}
  ],
  [
   {a:"Hokkaido",p:[43.200,142.800,"Northern Japan"],alt:["Hokkaidou"],jp:"北海道 · Hokkaidō",learn:"It's linked to the main island, Honshu, by the Seikan Tunnel, one of the longest undersea tunnels in the world.",h:["I'm home to the Ainu, an Indigenous people.", "Brown bears and red-crowned cranes live on me.", "Every winter, a famous snow festival is held in my biggest city.", "I'm Japan's second-largest island and its most northern prefecture.", "Japan's big northern island, whose capital is Sapporo."]},
   {a:"Teriyaki",alt:[],jp:"照り焼き · teriyaki",learn:"Teriyaki is also the name of a fast-food meal that started in Seattle, in the USA.",h:["My name means 'shine' and 'grill'.", "My sauce is made with soy sauce, mirin and sugar.", "Chicken and salmon are often cooked this way.", "My glaze makes food sticky and shiny.", "A sweet, shiny soy-based glaze for grilled meat or fish."]},
-  {a:"Origami",alt:[],jp:"折り紙 · origami",learn:"Sadako Sasaki, a girl from Hiroshima, folded over 1,000 paper cranes in hospital, and today she is a world symbol of peace.",h:["My name comes from the Japanese words for 'fold' and 'paper'.", "I usually start with a single square sheet.", "Folding a thousand of my cranes is said to grant a wish.", "Most folders today try not to use any cuts or glue on me.", "The Japanese art of paper folding."]}
+  {a:"Origami",alt:[],jp:"折り紙 · origami",learn:"Sadako Sasaki, a girl from Hiroshima, folded over 1,000 paper cranes in hospital, and today she is a world symbol of peace.",h:["My name comes from the Japanese words for 'fold' and 'paper'.", "I usually start with a single square sheet.", "Folding a thousand of my cranes is said to grant a wish.", "Most folders today try not to use any cuts or glue on me.", "The Japanese art of paper folding."]},
+  {a:"Emperor",p:[35.685,139.753,"Imperial Palace, Tokyo"],alt:["Emperor of Japan", "The Emperor", "Tenno", "Tennō", "Mikado"],jp:"天皇 · tennō",learn:"Each emperor's reign has an era name; the current one, Reiwa, began in 2019.",h:["My family is the oldest continuing hereditary monarchy in the world.", "My symbol is a golden chrysanthemum.", "Naruhito has held my title since 2019.", "I live in the Imperial Palace in Tokyo.", "Japan's monarch, a bit like a king."]},
+  {a:"Tanuki",alt:["Raccoon dog", "Japanese raccoon dog"],jp:"狸 · tanuki",learn:"The 'Tanooki' suit in Super Mario games is based on it.",h:["I'm related to dogs, not raccoons, even though I look like one.", "In folk tales, I'm a mischievous shape-shifter.", "Statues of me, holding a bottle of sake, stand outside many restaurants.", "I'm a wild animal with a dark mask around my eyes.", "Japan's raccoon-like wild dog."]}
  ],
  [
   {a:"Hiroshima",p:[34.385,132.455,"Hiroshima"],alt:[],jp:"広島 · Hiroshima",learn:"The ruined A-Bomb Dome has been a UNESCO World Heritage Site since 1996.",h:["My local style of okonomiyaki pancake is layered with noodles.", "A short trip from me is Miyajima, a sacred island full of temples and shrines.", "Visitors from around the world come to my Peace Memorial Park.", "The ruined A-Bomb Dome is kept here as a memorial.", "The city hit by the first atomic bomb used in war, in 1945."]},
   {a:"Soy sauce",alt:["Shoyu", "Soya sauce", "Soy"],jp:"醤油 · shōyu",learn:"Soy sauce never really goes off: it can be kept on the shelf indefinitely.",h:["I'm made by fermenting soybeans and wheat with a mould called koji.", "I can take months to brew.", "I'm salty and full of umami.", "You dip sushi in me.", "The dark, salty sauce on almost every Japanese table."]},
-  {a:"Karaoke",alt:[],jp:"カラオケ · karaoke",learn:"In China, Hong Kong, Taiwan and Singapore, a private karaoke room is called a KTV.",h:["My name means 'empty orchestra'.", "A Japanese musician said he built the first machine for me in Kobe in 1971.", "In Japan, people often enjoy me in small private rooms.", "Song lyrics appear on a screen so you can sing along.", "Singing along to music with a microphone, for fun."]}
+  {a:"Karaoke",alt:[],jp:"カラオケ · karaoke",learn:"In China, Hong Kong, Taiwan and Singapore, a private karaoke room is called a KTV.",h:["My name means 'empty orchestra'.", "A Japanese musician said he built the first machine for me in Kobe in 1971.", "In Japan, people often enjoy me in small private rooms.", "Song lyrics appear on a screen so you can sing along.", "Singing along to music with a microphone, for fun."]},
+  {a:"Great Buddha",p:[35.317,139.536,"Kamakura (and Nara)"],alt:["Daibutsu", "Big Buddha", "Buddha", "Great Buddha of Kamakura", "Great Buddha of Nara"],jp:"大仏 · daibutsu",learn:"Its Japanese name, daibutsu, simply means 'big Buddha'.",h:["Two of me are especially famous, one in Nara and one in Kamakura.", "The one in Nara sits inside one of the world's largest wooden buildings.", "The one in Kamakura sits outdoors, because a tsunami washed away its hall in 1498.", "I'm a giant bronze statue of a religious teacher, sitting cross-legged.", "Japan's giant bronze statues of the founder of Buddhism."]},
+  {a:"Bamboo",p:[35.017,135.672,"Arashiyama, Kyoto"],alt:["Bamboo grove", "Bamboo forest"],jp:"竹 · take",learn:"Some kinds flower all at once, only every few decades.",h:["Some kinds of me can grow nearly a metre in a single day.", "I'm actually a kind of grass.", "My young shoots are eaten as a vegetable.", "A famous grove of me towers over a path in Arashiyama, Kyoto.", "Tall, hollow green stems, a favourite food of pandas."]}
  ],
  [
   {a:"Okinawa",p:[26.212,127.681,"Okinawa"],alt:["Ryukyu", "Ryukyu Islands"],jp:"沖縄 · Okinawa",learn:"People here are famous for living very long lives.",h:["I was once part of an independent kingdom.", "My weather is subtropical, with beaches and coral reefs.", "Karate developed here.", "I'm a chain of islands in the far south-west of Japan.", "Japan's southernmost prefecture, a group of warm holiday islands whose capital is Naha."]},
   {a:"Miso soup",alt:["Miso", "Misoshiru"],jp:"味噌汁 · misoshiru",learn:"Cooks often pair an ingredient that floats, like seaweed, with one that sinks, like potato.",h:["I'm often eaten at breakfast in Japan.", "My stock is called dashi, often made with kelp and fish flakes.", "Little cubes of tofu and seaweed float in me.", "My main flavour comes from a fermented paste.", "A savoury soup made from fermented soybean paste, served with many Japanese meals."]},
-  {a:"Anime",alt:["Japanese animation", "Animation"],jp:"アニメ · anime",learn:"In 2020, a Demon Slayer film earned 10 billion yen in just 10 days, faster than any other film in Japanese history.",h:["Astro Boy, from 1963, is one of my most famous early TV shows.", "Spirited Away is one of my films that won an Oscar.", "My characters often have big eyes and colourful hair.", "Pokémon and Dragon Ball are famous examples of me.", "Japanese cartoons and animated films."]}
+  {a:"Anime",alt:["Japanese animation", "Animation"],jp:"アニメ · anime",learn:"In 2020, a Demon Slayer film earned 10 billion yen in just 10 days, faster than any other film in Japanese history.",h:["Astro Boy, from 1963, is one of my most famous early TV shows.", "Spirited Away is one of my films that won an Oscar.", "My characters often have big eyes and colourful hair.", "Pokémon and Dragon Ball are famous examples of me.", "Japanese cartoons and animated films."]},
+  {a:"Meiji Restoration",alt:["Meiji", "Meiji Ishin", "Meiji era", "Meiji period"],jp:"明治維新 · Meiji Ishin",learn:"In just a few decades afterwards, Japan built railways, factories and a modern army.",h:["I happened in 1868.", "After me, the capital moved to Edo, which was renamed Tokyo.", "Samurai lost their special status in the changes I brought.", "Power went back from the shogun to the emperor.", "The 1868 event that returned power to the emperor and began Japan's fast modernisation."]},
+  {a:"Red-crowned crane",p:[43.120,144.380,"Eastern Hokkaido"],alt:["Crane", "Cranes", "Japanese crane", "Tancho"],jp:"丹頂 · tanchō",learn:"It's one of the rarest cranes in the world.",h:["I'm a symbol of luck and long life in Japan.", "In winter, I dance with my partner in the snow.", "I live in the marshes of eastern Hokkaido.", "I'm a tall white bird with black on my neck and a red patch on my head.", "Japan's tall white dancing bird with a red crown."]}
  ]
 ];
 
@@ -239,15 +267,17 @@ function closeness(guess,q){
 const blanks=(a,h)=>a.split(' ').map(w=>[...w].map((c,i,r)=>!/\p{L}/u.test(c)||(h>=3&&i===0)||(h>=5&&i===r.length-1)?c:'_').join(' ')).join('   ');
 const pattern=a=>a.split(' ').map(w=>[...w].map((c,i)=>i===0||!/\p{L}/u.test(c)?c:'_').join('')).join('   ');
 const worth=w=>Math.max(MIN_SOLVED,POINTS[w.hints-1]-WRONG_PTS*w.misses.length);
+const MAXPTS=POINTS[0]*GENRES.length;
 const pts=w=>w.status==='ok'?worth(w):0;
 
 // ---- State ----
 let S=null,tick=null;
-function save(){const st=store.get();st.days=st.days||{};st.days[S.day]={phase:S.phase,idx:S.idx,words:S.words.map(({hints,misses,status,hit})=>({hints,misses,status,hit}))};store.set(st)}
+function save(){const st=store.get();st.days=st.days||{};st.days[S.day]={phase:S.phase,idx:S.idx,quiz:S.quiz,words:S.words.map(({hints,misses,status,hit})=>({hints,misses,status,hit}))};store.set(st)}
 function load(n){
   S={day:n,idx:0,phase:'intro',words:BANK[(n-1)%BANK.length].map(q=>({q,hints:1,misses:[],status:'todo'})),fresh:-1,msg:''};
   const saved=store.get().days?.[n];
-  if(saved){S.phase=saved.phase;S.idx=saved.idx;saved.words.forEach((w,i)=>Object.assign(S.words[i],w))}
+  if(saved){S.phase=saved.phase;S.idx=saved.idx;S.quiz=saved.quiz;saved.words.forEach((w,i)=>S.words[i]&&Object.assign(S.words[i],w));
+    if(saved.words.length<S.words.length&&S.phase==='done'){S.phase='play';S.idx=saved.words.length}}
   dayLbl.textContent='Puzzle #'+n;document.getElementById('dateLbl').textContent=new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});render();
 }
 const cur=()=>S.words[S.idx];
@@ -270,7 +300,7 @@ function render(){
    ${ended?`${w.misses.length||w.hit?`<ul class="misses" aria-label="Your guesses">${guessChips(w)}</ul>`:''}
      <div class="result reveal ${w.status}">${w.status==='ok'?confetti():''}<div><small>${w.status==='ok'?'✓ Got it on hint '+w.hints:'The answer was'}</small><div class="ans">${esc(w.q.a)}</div><div class="gain">+${pts(w)} pts</div><div class="jp" lang="ja">${esc(w.q.jp)}</div>${w.q.p?`<div class="where">📍 ${esc(w.q.p[2])}</div>`:''}</div>${w.q.p?mapSvg([[w.q.p[0],w.q.p[1],g.col]],'Map showing '+w.q.p[2]):''}</div>
      <div class="learn"><b>💡 Did you know?</b> ${esc(w.q.learn)}</div>
-     <button class="primary" id="go">${S.idx<2?'Next: '+GENRES[S.idx+1].icon+' '+GENRES[S.idx+1].name+' →':'See my score →'}</button>`:
+     <button class="primary" id="go">${S.idx<GENRES.length-1?'Next: '+GENRES[S.idx+1].icon+' '+GENRES[S.idx+1].name+' →':'See my score →'}</button>`:
     `<div class="blanks" aria-label="Answer has ${w.q.a.replace(/[^\p{L}]/gu,'').length} letters">${esc(blanks(w.q.a,w.hints))}<small>${w.hints<3?'First letters appear at hint 3':w.hints<5?'Last letters appear at hint 5':'First and last letters shown'}</small></div>
      <form class="guess" id="f" autocomplete="off"><label class="sr" for="g">Your answer</label><input id="g" placeholder="Type your answer…" enterkeyhint="go" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false"><button class="primary" type="submit">Guess</button></form>
      <ul class="misses" id="misses" aria-label="Your guesses">${guessChips(w)}</ul>
@@ -311,17 +341,31 @@ function nextHint(prefix){
   if(w.hints>=5){w.status='fail';S.msg='';save();return render()}
   w.hints++;S.fresh=w.hints-1;S.msg=prefix+'Hint '+w.hints+' revealed.';save();render();
 }
-function next(){if(S.idx<2){S.idx++;S.msg=''}else S.phase='done';save();render()}
+function next(){if(S.idx<GENRES.length-1){S.idx++;S.msg=''}else S.phase='done';save();render()}
+const wordOf=n=>WORDS[(n-1)%WORDS.length];
+const CAN_SPEAK='speechSynthesis' in window;
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const wordCard=(W,label)=>`<div class="word"><b>🗣️ ${label}</b><div class="wjp" lang="ja">${esc(W.jp)}</div><div class="wro">${esc(W.w)} <span>· say “${esc(W.say)}”</span></div><div class="wmean">${esc(W.mean)}</div><p>${esc(W.tip)}</p>${CAN_SPEAK?`<button class="say" data-say="${esc(W.jp)}">🔊 Hear it</button>`:''}</div>`;
+const wireSpeak=()=>app.querySelectorAll('.say').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+function quizHtml(){
+  const W=wordOf(S.day),others=WORDS.filter(x=>x!==W),k=S.day%others.length;
+  const opts=[W.mean,others[k].mean,others[(k+2)%others.length].mean].sort((a,b)=>(a+S.day).localeCompare(b+S.day));
+  if(S.quiz)return `<div class="quiz">${S.quiz===W.mean?'<b class="qok">✓ Yes!</b>':'<b class="qno">Not quite.</b>'} ${wordCard(W,'Word of the day')}</div>`;
+  return `<div class="quiz"><b>🗣️ Do you remember? What does <span lang="ja">${esc(W.w)}</span> mean?</b><div class="qopts">${opts.map(o=>`<button class="qopt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+}
+function wireQuiz(){app.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{S.quiz=b.dataset.o;save();renderDone()});wireSpeak()}
 function renderIntro(){
-  app.innerHTML=`<section class="panel"><div class="intro-top"><h2>Learn Japan, three answers a day.</h2>${mapSvg([])}</div>
+  app.innerHTML=`<section class="panel"><div class="intro-top"><h2>Learn Japan, five answers a day.</h2>${mapSvg([])}</div>
    <div class="tiles">${GENRES.map(g=>`<div style="--g:${g.col}"><span>${g.icon}</span>${g.name}</div>`).join('')}</div>
    <ul class="rules">
-    <li><span>Every day there's one answer about a <b>place</b>, a <b>food</b> and a piece of <b>culture</b> from Japan.</span></li>
+    <li><span>Every day there's one answer each about a <b>place</b>, <b>food</b>, <b>culture</b>, <b>history</b> and <b>nature</b> in Japan.</span></li>
     <li><span>You start with one hint, and dashes show how many letters the answer has. Wrong guesses only cost <b>${WRONG_PTS} points</b>.</span></li>
     <li><span>Reveal more hints when you're stuck. Each one lowers what that answer is worth:</span></li></ul>
    <div class="ladder">${POINTS.map((p,i)=>`<span>${p}<small>hint ${i+1}</small></span>`).join('')}</div>
-   <p style="color:var(--mute);font-size:14px">Spelling doesn't have to be perfect. After each answer you'll see its Japanese name and a fun fact. Best score is <b style="color:var(--ink)">300</b>.</p>
+   <p style="color:var(--mute);font-size:14px">Spelling doesn't have to be perfect. After each answer you'll see its Japanese name and a fun fact. Best score is <b style="color:var(--ink)">${MAXPTS}</b>.</p>
+   ${wordCard(wordOf(S.day),'Word of the day')}
    <button class="primary" id="start">Start puzzle #${S.day}</button></section>`;
+  wireSpeak();
   const b=document.getElementById('start');b.onclick=()=>{S.phase='play';save();render()};b.focus();
 }
 function streak(res){let s=0,d=todayNum;if(!res[d])d--;while(d>0&&res[d]){s++;d--}return s}
@@ -330,17 +374,19 @@ function renderDone(){
   const days=store.get().days||{};const res={};for(const k in days)if(days[k].phase==='done')res[k]=days[k];
   const all=Object.values(res).map(d=>d.words.reduce((a,w)=>a+pts(w),0));
   const row=w=>(w.status==='ok'?'🟨'.repeat(w.hints-1)+'🟩'+'⬜'.repeat(5-w.hints):'🟥'.repeat(5))+(w.misses.length?' ✕'+w.misses.length:'');
-  const share=`JapanGuessr #${S.day} · ${total}/300\n`+S.words.map((w,i)=>`${GENRES[i].icon} ${row(w)}`).join('\n');
-  const verdict=total>=260?'Sugoi! Outstanding.':total>=200?'Yatta! Great round.':total>=120?'Not bad at all.':'Tomorrow\'s another day.';
+  const share=`JapanGuessr #${S.day} · ${total}/${MAXPTS}\n`+S.words.map((w,i)=>`${GENRES[i].icon} ${row(w)}`).join('\n');
+  const r=total/MAXPTS;const verdict=r>=.86?'Sugoi! Outstanding.':r>=.66?'Yatta! Great round.':r>=.4?'Not bad at all.':'Tomorrow\'s another day.';
   app.innerHTML=`<section class="panel">
    <p style="color:var(--mute);text-align:center">Puzzle #${S.day} · ${esc(verdict)}</p>
-   <div class="big">${total}<small> / 300</small></div>
+   <div class="big">${total}<small> / ${MAXPTS}</small></div>
    <div class="done-map">${mapSvg(S.words.filter(w=>w.q.p).map(w=>[w.q.p[0],w.q.p[1],GENRES[S.words.indexOf(w)].col]),'Map of today\'s answers')}</div>
    <div class="rows">${S.words.map((w,i)=>`<div class="row" style="--g:${GENRES[i].col}"><i>${GENRES[i].icon}</i><div class="nm">${esc(w.q.a)}<small>${w.status==='ok'?'Got it on hint '+w.hints:'Missed'}${w.misses.length?' · '+w.misses.length+' wrong guess'+(w.misses.length>1?'es':'')+' (−'+WRONG_PTS*w.misses.length+')':''}</small><div class="bar"><span style="width:${pts(w)}%"></span></div></div><b>${pts(w)}</b></div>`).join('')}</div>
    <div class="stats"><div><strong>${all.length}</strong><span>Played</span></div><div><strong>${streak(res)}</strong><span>Streak</span></div><div><strong>${all.length?Math.max(...all):'–'}</strong><span>Best</span></div></div>
+   ${quizHtml()}
    <pre>${esc(share)}</pre>
    <button class="primary" id="copy">Copy result</button>
    <p class="cd">Next puzzle in <b id="cd"></b></p></section>`;
+  wireQuiz();
   document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(share);e.target.textContent='Copied ✓'}catch(_){e.target.textContent='Select the text above to copy'}};
   const cd=document.getElementById('cd');const upd=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),d=Math.max(0,Math.floor((m-t)/1000));cd.textContent=String(Math.floor(d/3600)).padStart(2,'0')+':'+String(Math.floor(d/60)%60).padStart(2,'0')+':'+String(d%60).padStart(2,'0');if(!d)location.reload()};upd();tick=setInterval(upd,1000);
 }
