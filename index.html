@@ -232,11 +232,11 @@ const proj=(lat,lon)=>[(lon-MAP.LON0)*MAP.k*MAP.sx,(MAP.LAT1-lat)*MAP.sx];
 function mapSvg(pins,label){return `<svg class="map" viewBox="0 0 ${MAP.W} ${MAP.H}" role="img" aria-label="${esc(label||'Map of Ireland')}"><path class="land" d="${MAP.d}"/>${pins.map(([lat,lon,col],i)=>{const[x,y]=proj(lat,lon);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="--pc:${col};animation-delay:${.15+i*.15}s" class="pin"><circle class="ring" r="16"/><circle r="9" class="dot"/></g>`}).join('')}</svg>`}
 
 // ---- Helpers ----
-const EPOCH=Date.UTC(2026,11,1);   // puzzle #1 = 1 Dec 2026
+const EPOCH=Date.UTC(2026,11,2);   // puzzle #1 = 2 Dec 2026 (restarted)
 const now=new Date();
 const todayNum=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-EPOCH)/864e5)+1;
 const app=document.getElementById('app'),dayLbl=document.getElementById('dayLbl');
-const KEY='japanguessr';
+const KEY='japanguessr-v2';  // new key = everyone starts fresh after the restart
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').trim().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');

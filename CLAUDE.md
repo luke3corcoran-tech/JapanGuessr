@@ -30,10 +30,10 @@ Daily Japan trivia guessing game for a family learning about Japan. A beginner-f
 - A hint must never contain the answer or an `alt`.
 
 ## Puzzles
-- `BANK` in `index.html`: 7 days (1–7 Dec 2026), each `[place, food, culture, brand, everyday]`. After day 7 it cycles back to day 1.
+- `BANK` in `index.html`: 7 days (2–8 Dec 2026), each `[place, food, culture, brand, everyday]`. After day 7 it cycles back to day 1.
 - Entry: `{a, p:[lat, lon, label] (optional), alt, jp, learn, h:[5 hints]}`. Hints are first person ("I'm…").
 - All facts are checked against Wikipedia before going live.
-- Puzzle number is days since 2026-12-01 (puzzle #1), using local midnight.
+- Puzzle number is days since 2026-12-02 (puzzle #1; restarted from the 1 Dec start), using local midnight.
 
 ## Map
 - `MAP` is Japan's outline from Natural Earth 1:10m land (public domain), simplified. Pins use `p`.
@@ -42,7 +42,7 @@ Daily Japan trivia guessing game for a family learning about Japan. A beginner-f
 - Saves from the 3-category version that were already finished resume at the first new category, so nobody loses today's game.
 
 ## State
-- `localStorage` key `japanguessr` on each device. No shared leaderboard.
+- `localStorage` key `japanguessr-v2` on each device (changed from `japanguessr` to reset everyone when the week restarted). No shared leaderboard.
 
 ## Known limits
 - Answers are visible in the page source.
