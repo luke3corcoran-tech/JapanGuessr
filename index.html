@@ -116,6 +116,7 @@ button.link{background:none;border:0;color:var(--mute);min-height:36px;text-deco
 .learn{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
 .learn b{display:block;color:var(--gold);font:700 13px Rubik,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 .reveal .where{font-size:13px;color:var(--mute);margin-top:4px}
+.for{margin:0 0 10px;font:600 14px/1.4 Inter,sans-serif;color:var(--gold)}
 .intro-top{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:16px;align-items:center}
 .intro-top .map .land{fill:color-mix(in srgb,var(--ok) 45%,#16284f)}
 .done-map{width:min(220px,62%);margin:-4px auto 0}
@@ -355,7 +356,7 @@ function quizHtml(){
 }
 function wireQuiz(){app.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{S.quiz=b.dataset.o;save();renderDone()});wireSpeak()}
 function renderIntro(){
-  app.innerHTML=`<section class="panel"><div class="intro-top"><h2>Learn Japan, five answers a day.</h2>${mapSvg([])}</div>
+  app.innerHTML=`<section class="panel"><div class="intro-top"><div><p class="for">✈️ The app to help Alana and the Corcorans learn about Japan before their trip</p><h2>Learn Japan, five answers a day.</h2></div>${mapSvg([])}</div>
    <div class="tiles">${GENRES.map(g=>`<div style="--g:${g.col}"><span>${g.icon}</span>${g.name}</div>`).join('')}</div>
    <ul class="rules">
     <li><span>Every day there's one answer each about a <b>place</b>, <b>food</b>, <b>culture</b>, a famous <b>brand</b> and <b>everyday</b> life in Japan.</span></li>
