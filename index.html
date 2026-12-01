@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JapanGuessr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly pub-quiz host, one clue at a time
+   IDEA: hint cards dealt onto a table, vaguest first, against rolling green hills
+   COLOUR and TYPE: deep bottle green, cream cards, gold for points, coral for misses; one accent per genre; Rubik headings, Inter body
+   LAYOUT: one column: progress stepper, game card (genre + points meter, hint stack, guess box) */
+:root{color-scheme:dark;--bg1:#1f3263;--bg2:#131f42;--bg3:#0a1228;--ink:#f4f6f1;--mute:#b3bfdc;--red:#ff5d5d;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--cream:#f8f2e2;--creamInk:#1f2a24;--gold:#ffd166;--coral:#ff7a59;--amber:#ffb347;--ok:#9be36a;--music:#ff8fb8;--geo:#6fd0ff;--sport:#ffc24b}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg3)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip;background:radial-gradient(90% 60% at 50% -10%,#2c4a8c 0%,transparent 70%),linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-attachment:fixed}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:min(34vh,260px);z-index:-1;pointer-events:none;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 260' preserveAspectRatio='none'%3E%3Cpath d='M0 150 L380 150 L560 30 Q600 10 640 30 L820 150 L1200 150 V260 H0Z' fill='%23243a72'/%3E%3Cpath d='M0 170 C180 110 380 210 620 150 S960 110 1200 170 V260 H0Z' fill='%231b2d5c'/%3E%3Cpath d='M0 215 C220 175 460 250 700 205 S1020 190 1200 220 V260 H0Z' fill='%23132146'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:16px;min-height:100vh;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#ff7b7b,#d93a3a);color:#fff;font:800 22px/1 Rubik,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 -3px 0 rgba(0,0,0,.15);transform:rotate(-6deg)}
+h1{font:800 26px/1 Rubik,sans-serif;margin:0;letter-spacing:-.01em}h1 span{color:var(--red)}
+.day{text-align:right;line-height:1.2}.day b{display:block;font:700 15px Rubik}.day span{font-size:12px;color:var(--mute)}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer;transition:transform .12s,background .15s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px) scale(.99)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.primary{background:linear-gradient(180deg,#b2f084,var(--ok));color:#163006;border-color:transparent;font-weight:700;box-shadow:0 3px 0 #5fa23e,0 8px 18px rgba(0,0,0,.25)}
+button.link{background:none;border:0;color:var(--mute);min-height:36px;text-decoration:underline;text-underline-offset:3px;font-weight:500;align-self:center}
+/* progress */
+.steps{display:flex;gap:6px}.step{flex:1 1 0}.step.on{flex:1.5 1 0}
+.step{display:flex;align-items:center;gap:6px;padding:8px 9px;border-radius:12px;background:var(--panel);border:1px solid transparent;font:600 12.5px Inter;color:var(--mute);white-space:nowrap}
+.step .nm{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.step:not(.on) .nm{display:none}.step:not(.on){flex:0 1 auto}.step:not(.on) .st:not(:empty){margin-left:4px}}
+.step .st{margin-left:auto;font:700 13px Rubik}
+.step.on{color:var(--ink);border-color:var(--sg);background:color-mix(in srgb,var(--sg) 16%,transparent)}
+.step.ok .st{color:var(--ok)}.step.fail .st{color:var(--coral)}
+/* game card */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 48px rgba(0,0,0,.28);backdrop-filter:blur(6px);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.genre{display:inline-flex;align-items:center;gap:8px;font:700 13px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.genre i{font-style:normal;font-size:20px;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--g) 20%,transparent)}
+.worth{text-align:right}.worth b{font:800 26px/1 Rubik,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.worth b small{font-size:14px;margin-left:2px}
+.meter{display:flex;gap:4px;margin-top:6px;justify-content:flex-end}.meter span{width:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.15)}.meter span.on{background:var(--h)}
+.hints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hint{border-radius:14px;padding:11px 14px;display:flex;gap:12px;align-items:baseline;background:color-mix(in srgb,var(--h) 16%,var(--cream));color:var(--creamInk);border-left:6px solid var(--h);box-shadow:0 2px 0 color-mix(in srgb,var(--h) 45%,#d8caa6),0 6px 14px rgba(0,0,0,.18)}
+.hint.old{background:color-mix(in srgb,var(--h) 14%,#e9e1cb);padding:9px 14px}.hint.old p{font-size:15px}
+.hint.latest{box-shadow:0 3px 0 #d8caa6,0 0 0 2px var(--h),0 10px 22px rgba(0,0,0,.28)}
+.hint.new{animation:deal .4s cubic-bezier(.2,.9,.3,1.2) both}
+.hint b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px Rubik;background:var(--h);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.hint p{margin:0;font:500 clamp(16px,4.4vw,18px)/1.4 Inter,sans-serif}
+.pattern{display:block;margin-top:6px;font:700 18px/1.2 ui-monospace,monospace;letter-spacing:.18em}
+@keyframes deal{from{opacity:0;transform:translateY(-12px) rotate(-1.5deg) scale(.97)}}
+.unlock:hover{border-color:var(--h)!important}.unlock .lk{box-shadow:0 0 0 2px var(--h)}
+.unlock{width:100%;display:flex;align-items:center;gap:12px;justify-content:flex-start;background:rgba(0,0,0,.16);border:1.5px dashed rgba(255,255,255,.28);border-radius:14px;padding:10px 14px;color:var(--ink);text-align:left}
+.unlock:hover{background:rgba(0,0,0,.24);border-color:var(--g)}
+.unlock .lk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.12)}
+.unlock .cost{margin-left:auto;font:700 13px Rubik;color:var(--coral);white-space:nowrap}
+.locked{font-size:13px;color:var(--mute);text-align:center;margin:0}
+.guess{display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(0,0,0,.25);border:2px solid var(--line);transition:border-color .15s}
+.guess:focus-within{border-color:var(--gold)}
+.guess input{flex:1;font:500 17px Inter,sans-serif;padding:0 10px;min-height:46px;border:0;background:none;color:var(--ink)}
+.guess input:focus-visible{outline:none}
+.guess input::placeholder{color:var(--mute)}
+.guess button{min-height:46px;border-radius:13px}
+.guess.shake{animation:shake .35s;border-color:var(--coral)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.misses{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.misses:empty{display:none}
+.misses li{font:600 13px Inter;padding:4px 10px 4px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent}
+.misses li::before{font-size:11px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;color:#10241c;font-weight:800}
+.misses li.miss{background:color-mix(in srgb,var(--coral) 20%,transparent);border-color:color-mix(in srgb,var(--coral) 45%,transparent);color:#ffd6cb}
+.misses li.miss::before{content:"✕";background:var(--coral)}
+.misses li.close{background:color-mix(in srgb,var(--amber) 22%,transparent);border-color:color-mix(in srgb,var(--amber) 55%,transparent);color:#ffe7b8}
+.misses li.close::before{content:"≈";background:var(--amber)}
+.misses li.ok{background:color-mix(in srgb,var(--ok) 25%,transparent);border-color:color-mix(in srgb,var(--ok) 60%,transparent);color:#e3ffd0}
+.misses li.ok::before{content:"✓";background:var(--ok)}
+.misses li.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.4) both}
+.legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--mute);margin:-6px 0 0}.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
+.msg{color:var(--mute);font-size:14px;text-align:center;margin:0;min-height:22px}
+.result{border-radius:18px;padding:18px;text-align:center;position:relative;overflow:hidden}
+.result small{display:block;color:var(--mute);font-size:14px}
+.result .ans{font:800 clamp(26px,7.5vw,34px)/1.15 Rubik,sans-serif;margin:6px 0}
+.result .gain{font:800 20px Rubik;color:var(--gold)}
+.result.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.result.fail{background:color-mix(in srgb,var(--coral) 16%,transparent);border:1px solid color-mix(in srgb,var(--coral) 40%,transparent)}
+.result.ok .ans{animation:pop .5s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{transform:translateY(190px) rotate(540deg);opacity:0}}
+/* map */
+.map{display:block;width:100%;height:auto;overflow:visible}
+.map .land{fill:color-mix(in srgb,var(--ok) 30%,#16284f);stroke:color-mix(in srgb,var(--ok) 60%,transparent);stroke-width:1.2;stroke-linejoin:round}
+.map .pin{animation:drop .5s cubic-bezier(.2,.9,.3,1.4) both}
+.map .dot{fill:var(--pc);stroke:#fff;stroke-width:3}
+.map .ring{fill:var(--pc);opacity:.35;animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes drop{from{opacity:0;transform:translateY(-30px)}}
+@keyframes pulse{from{transform:scale(.5);opacity:.6}to{transform:scale(1.6);opacity:0}}
+.reveal{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center;text-align:left}
+.reveal .jp{font:600 15px Inter,sans-serif;margin-top:4px}
+.blanks{text-align:center;font:700 clamp(20px,6vw,26px)/1.3 ui-monospace,monospace;color:var(--gold);letter-spacing:.02em;padding:4px 0;word-break:break-word}
+.blanks small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:2px}
+.learn{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.learn b{display:block;color:var(--gold);font:700 13px Rubik,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.reveal .where{font-size:13px;color:var(--mute);margin-top:4px}
+.intro-top{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:16px;align-items:center}
+.intro-top .map .land{fill:color-mix(in srgb,var(--ok) 45%,#16284f)}
+.done-map{width:min(220px,62%);margin:-4px auto 0}
+/* panels */
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 48px rgba(0,0,0,.28)}
+.panel h2{font:800 clamp(24px,7vw,30px)/1.1 Rubik,sans-serif;margin:0;text-wrap:balance}
+.panel p{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles div{border-radius:16px;padding:14px 6px;text-align:center;background:color-mix(in srgb,var(--g) 14%,transparent);border:1px solid color-mix(in srgb,var(--g) 35%,transparent);font:700 13px Rubik;color:var(--g)}
+.tiles div span{display:block;font-size:28px;margin-bottom:4px}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;color:var(--mute)}
+.rules li{display:flex;gap:12px;align-items:flex-start}
+.rules li::before{content:counter(r);counter-increment:r;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Rubik;background:var(--gold);color:#3a2a00;margin-top:1px}
+.rules{counter-reset:r}.rules b{color:var(--ink)}
+.ladder{display:flex;gap:6px}.ladder span{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:rgba(0,0,0,.2);font:700 14px Rubik;color:var(--gold)}
+.ladder span small{display:block;font:500 11px Inter;color:var(--mute)}
+.big{font:800 clamp(52px,16vw,72px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold);text-align:center}
+.big small{font-size:.32em;color:var(--mute);font-weight:600}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center}
+.row i{font-style:normal;font-size:18px;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--g) 20%,transparent)}
+.row .nm{font-weight:600;line-height:1.25}.row .nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.row .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}.row .bar span{display:block;height:100%;background:var(--g);border-radius:3px}
+.row b{font:800 20px Rubik;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 4px}.stats strong{display:block;font:800 22px Rubik}.stats span{font-size:12px;color:var(--mute)}
+pre{background:rgba(0,0,0,.25);border-radius:14px;padding:12px 14px;margin:0;font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.cd{text-align:center;color:var(--mute);margin:0}.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:auto;opacity:.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">?</span><h1>Japan<span>Guessr</span></h1></div>
+    <div class="day"><b id="dayLbl"></b><span id="dateLbl"></span></div>
+  </header>
+  <div id="app" style="display:flex;flex-direction:column;gap:14px"></div>
+  <p class="note">One week of puzzles · one attempt per day</p>
+</main>
+<script>
+{
+// ---- Settings ----
+const POINTS=[100,80,60,40,20];           // points if solved on hint 1..5
+const HEAT=['#4cc96a','#a6d84a','#f4c430','#f7903a','#ef5048']; // hint 1..5: green → red as hints run out
+const WRONG_PTS=2,MIN_SOLVED=10;         // each wrong guess costs 2; a solved answer always keeps at least 10
+const GENRES=[
+  {key:'place',name:'Places',icon:'🗾',col:'var(--geo)'},
+  {key:'food',name:'Food',icon:'🍣',col:'var(--music)'},
+  {key:'culture',name:'Culture',icon:'🎎',col:'var(--sport)'}
+];
+// ---- Puzzles: each day = [music, geography, sport]; each = {a: shown answer, alt: other accepted answers, h: 5 hints, vaguest first} ----
+const BANK=[
+ [
+  {a:"Mount Fuji",p:[35.361,138.727,"Honshu"],alt:["Fuji", "Fujisan", "Fuji-san", "Fujiyama", "Mt Fuji"],jp:"富士山 · Fuji-san",learn:"It became a UNESCO World Heritage Site in 2013, because of its importance in Japanese art and religion.",h:["I'm a volcano, and my last eruption was in 1707.", "On a clear day, you can see me from Tokyo, about 100 km away.", "I'm often painted with a snowy top in famous Japanese woodblock prints.", "At 3,776 m, I'm the tallest mountain in Japan.", "Japan's tallest and most famous mountain."]},
+  {a:"Sushi",alt:[],jp:"寿司 · sushi",learn:"Sashimi (raw fish on its own) isn't sushi: sushi always includes vinegared rice.",h:["I started as a way of preserving fish in fermented rice.", "My rice is seasoned with vinegar.", "Nigiri and maki are two of my main styles.", "Some restaurants serve me on a conveyor belt.", "Vinegared rice with raw fish, often rolled in seaweed."]},
+  {a:"Sumo",p:[35.697,139.793,"Ryōgoku, Tokyo"],alt:["Sumo wrestling", "Sumou"],jp:"相撲 · sumō",learn:"Three of the six big tournaments each year are held in Tokyo's Ryōgoku Kokugikan arena.",h:["I'm Japan's national sport.", "My top wrestlers are called yokozuna.", "Before a bout, wrestlers throw salt to purify the ring.", "You lose if you step out of the ring or touch the ground with anything but your feet.", "Japanese wrestling between very large men in a ring."]}
+ ],
+ [
+  {a:"Tokyo",p:[35.682,139.759,"Tokyo"],alt:["Tokio", "Toukyou"],jp:"東京 · Tōkyō",learn:"Greater Tokyo is the most populous metropolitan area in the world.",h:["My name means 'eastern capital'.", "I used to be called Edo.", "I hosted the Summer Olympics in 1964 and again in 2021.", "Shibuya, Shinjuku and Akihabara are all parts of me.", "The capital city of Japan."]},
+  {a:"Ramen",alt:["Ramen noodles", "Raumen"],jp:"ラーメン · rāmen",learn:"Instant ramen was invented by Momofuku Ando in 1958.",h:["I came to Japan from China.", "My broth can be flavoured with soy sauce, miso, salt or pork bone.", "A museum in Yokohama is all about me.", "I'm often topped with sliced pork, a boiled egg and spring onion.", "A bowl of wheat noodles in hot broth."]},
+  {a:"Pokémon",alt:["Pokemon", "Pocket Monsters"],jp:"ポケモン · Pokemon",learn:"It's the highest-grossing media franchise of all time.",h:["My creator, Satoshi Tajiri, loved collecting insects as a boy.", "I started as a pair of Game Boy games in 1996.", "Trainers catch creatures in red-and-white balls.", "Pikachu is my most famous character.", "The 'Gotta catch 'em all' game series."]}
+ ],
+ [
+  {a:"Kyoto",p:[35.012,135.768,"Kyoto"],alt:["Kioto"],jp:"京都 · Kyōto",learn:"The Kyoto Protocol, a world agreement on climate change, was adopted here in 1997.",h:["My name simply means 'capital city'.", "I was Japan's capital for over a thousand years, until 1869.", "The Golden Pavilion and thousands of orange shrine gates are here.", "Geisha still work in my Gion district.", "Japan's old imperial capital, famous for its temples and gardens."]},
+  {a:"Tempura",alt:[],jp:"天ぷら · tenpura",learn:"The name may come from the Latin word 'tempora', linked to Christian fasting days.",h:["Portuguese missionaries are said to have brought me to Japan in the 1500s.", "I'm made with a light batter of flour, egg and ice-cold water.", "Prawns and vegetables are my most common fillings.", "I'm deep-fried and very crispy.", "Battered, deep-fried seafood and vegetables."]},
+  {a:"Samurai",alt:[],jp:"侍 · samurai",learn:"The word comes from an old verb meaning 'to serve'.",h:["I followed a code of honour called bushidō.", "My class was abolished in the 1870s.", "I carried two swords, a long one and a short one.", "I was a warrior who served a lord.", "Japan's famous sword-carrying warriors of old."]}
+ ],
+ [
+  {a:"Osaka",p:[34.694,135.502,"Osaka"],alt:[],jp:"大阪 · Ōsaka",learn:"Osaka Castle was first built in 1583 by the warlord Toyotomi Hideyoshi.",h:["I'm known as 'the nation's kitchen'.", "Takoyaki, little octopus balls, were invented here.", "Universal Studios Japan is here.", "I hosted the World Expo in 2025.", "Japan's third-largest city, in the Kansai region."]},
+  {a:"Wasabi",alt:[],jp:"山葵 · wasabi",learn:"Its heat goes up your nose, rather than burning your tongue like chilli.",h:["I grow along cool mountain streams.", "My plant is related to cabbage and mustard.", "Real me is grated on a sharkskin grater.", "Much of me sold outside Japan is really horseradish dyed green.", "The hot green paste served with sushi."]},
+  {a:"Ninja",p:[34.769,136.130,"Iga, Mie"],alt:["Shinobi"],jp:"忍者 · ninja",learn:"The all-black costume mostly comes from theatre and films, not history.",h:["My skills included spying, sabotage and sneaking into castles.", "The Iga and Kōga areas were famous for training me.", "I worked in secret for lords during wars.", "Throwing stars, called shuriken, are linked with me.", "A secret agent of old Japan, usually shown dressed in black."]}
+ ],
+ [
+  {a:"Hokkaido",p:[43.200,142.800,"Northern Japan"],alt:["Hokkaidou"],jp:"北海道 · Hokkaidō",learn:"It's linked to the main island, Honshu, by the Seikan Tunnel, one of the longest undersea tunnels in the world.",h:["I'm home to the Ainu, an Indigenous people.", "Brown bears and red-crowned cranes live on me.", "Every February, a famous snow festival is held in my biggest city.", "I'm Japan's second-largest island and its most northern prefecture.", "Japan's big northern island, whose capital is Sapporo."]},
+  {a:"Teriyaki",alt:[],jp:"照り焼き · teriyaki",learn:"'Teri' means shine and 'yaki' means grilled.",h:["My name means 'shine' and 'grill'.", "My sauce is made with soy sauce, mirin and sugar.", "Chicken and salmon are often cooked this way.", "My glaze makes food sticky and shiny.", "A sweet, shiny soy-based glaze for grilled meat or fish."]},
+  {a:"Origami",alt:[],jp:"折り紙 · origami",learn:"Sadako Sasaki, a girl from Hiroshima, folded paper cranes, and they became a symbol of peace.",h:["My name comes from the Japanese words for 'fold' and 'paper'.", "I usually start with a single square sheet.", "Folding a thousand of my cranes is said to grant a wish.", "Traditionally, I use no cutting and no glue.", "The Japanese art of paper folding."]}
+ ],
+ [
+  {a:"Hiroshima",p:[34.385,132.455,"Hiroshima"],alt:[],jp:"広島 · Hiroshima",learn:"Every year on 6 August, the city holds a peace ceremony and floats paper lanterns on its rivers.",h:["My local style of okonomiyaki pancake is layered with noodles.", "A famous 'floating' shrine gate stands on an island near me.", "Visitors from around the world come to my Peace Memorial Park.", "The ruined A-Bomb Dome is kept here as a memorial.", "The city hit by the first atomic bomb used in war, in 1945."]},
+  {a:"Soy sauce",alt:["Shoyu", "Soya sauce", "Soy"],jp:"醤油 · shōyu",learn:"Kikkoman, from Noda near Tokyo, is one of the best-known brands.",h:["I'm made by fermenting soybeans and wheat with a mould called koji.", "I can take months to brew.", "I'm salty and full of umami.", "You dip sushi in me.", "The dark, salty sauce on almost every Japanese table."]},
+  {a:"Karaoke",alt:[],jp:"カラオケ · karaoke",learn:"Its name means 'empty orchestra'.",h:["My name means 'empty orchestra'.", "I was invented in Japan in the early 1970s.", "In Japan, people often enjoy me in small private rooms.", "Song lyrics appear on a screen so you can sing along.", "Singing along to music with a microphone, for fun."]}
+ ],
+ [
+  {a:"Okinawa",p:[26.212,127.681,"Okinawa"],alt:["Ryukyu", "Ryukyu Islands"],jp:"沖縄 · Okinawa",learn:"People here are famous for living very long lives.",h:["I was once part of an independent kingdom.", "My weather is subtropical, with beaches and coral reefs.", "Karate developed here.", "I'm a chain of islands in the far south-west of Japan.", "Japan's southernmost prefecture, a holiday island far south of Kyushu."]},
+  {a:"Miso soup",alt:["Miso", "Misoshiru"],jp:"味噌汁 · misoshiru",learn:"Dashi stock gives many Japanese dishes their savoury 'umami' taste.",h:["I'm often eaten at breakfast in Japan.", "My stock is called dashi, often made with kelp and fish flakes.", "Little cubes of tofu and seaweed float in me.", "My main flavour comes from a fermented paste.", "A savoury soup made from fermented soybean paste, served with many Japanese meals."]},
+  {a:"Anime",alt:["Japanese animation", "Animation"],jp:"アニメ · anime",learn:"The word is short for 'animation'.",h:["Astro Boy, from 1963, is one of my most famous early TV shows.", "Spirited Away is one of my films that won an Oscar.", "My characters often have big eyes and colourful hair.", "Pokémon and Dragon Ball are famous examples of me.", "Japanese cartoons and animated films."]}
+ ]
+];
+
+// ---- Map of Japan (Natural Earth 1:10m land, public domain; simplified) ----
+const MAP={W:300,H:393,LON0:127.4,LAT1:45.8,k:0.80902,sx:19.7245,d:"M68.0 262.8L68.4 263.9L67.6 264.4L67.0 265.8L64.6 274.6L65.4 276.2L64.7 279.7L63.6 281.3L62.8 284.6L61.4 284.3L60.8 282.9L58.6 283.0L57.7 284.8L59.1 285.4L58.7 286.4L59.6 286.4L57.6 287.6L56.5 289.5L52.0 291.9L52.1 290.6L53.4 289.5L54.2 285.5L53.4 283.3L52.7 282.9L52.6 281.1L50.9 280.4L51.6 279.6L52.4 279.7L53.0 280.8L53.6 280.8L54.4 279.1L53.9 277.9L51.8 277.8L49.9 281.8L49.8 283.4L50.5 285.3L52.0 286.6L51.7 288.2L50.8 288.9L49.8 288.6L48.7 287.0L45.0 287.1L44.3 285.5L44.8 285.5L44.6 284.9L43.4 283.9L44.4 283.7L45.2 284.4L46.2 283.1L46.8 280.8L46.7 279.2L44.2 276.3L44.5 275.4L45.3 275.7L44.6 275.0L45.0 273.6L44.3 272.2L44.7 271.2L44.3 270.4L45.4 269.6L46.0 270.2L46.6 269.9L49.0 265.4L49.7 265.5L49.6 264.7L50.6 263.3L50.3 262.5L51.1 262.2L50.5 261.4L52.2 259.4L48.7 259.9L51.5 258.3L51.0 257.6L51.3 256.8L48.5 254.0L48.2 250.7L47.3 249.7L46.1 249.5L45.3 248.8L43.5 250.1L45.0 253.0L44.5 254.1L43.2 254.9L43.9 255.6L45.4 254.9L46.9 255.3L47.4 256.6L47.2 258.6L44.1 260.5L43.5 258.7L44.8 257.4L44.3 256.6L43.0 256.5L41.4 257.5L40.7 257.3L39.8 259.1L37.3 261.0L38.5 259.1L38.3 258.6L39.2 257.9L38.7 258.0L37.9 256.1L37.2 256.3L35.7 253.9L36.1 251.1L36.4 250.6L37.6 251.4L37.3 252.7L37.7 252.1L38.5 252.6L38.2 254.9L39.0 255.7L39.6 254.9L41.5 255.5L40.4 253.9L40.6 252.2L39.6 251.2L38.7 251.6L38.3 250.9L37.5 251.2L37.2 250.5L37.7 249.9L37.2 250.1L36.9 249.3L36.8 250.3L36.2 250.5L36.5 249.7L35.8 248.6L34.5 248.3L34.8 245.2L35.8 245.3L36.2 244.6L36.3 245.3L38.4 245.6L39.1 246.9L39.4 244.6L38.1 243.5L38.6 242.9L39.5 243.7L39.1 241.6L40.6 242.0L40.6 243.0L41.8 243.7L42.4 242.7L44.2 241.9L43.0 241.2L44.8 239.3L46.1 241.1L47.7 240.5L47.9 239.3L47.0 239.8L46.1 239.0L47.0 239.4L48.6 238.3L49.0 237.4L48.7 236.6L49.3 235.6L51.6 235.1L52.4 234.0L53.5 233.8L56.1 234.9L57.6 233.4L56.8 236.4L57.6 236.4L57.6 237.7L59.1 240.2L63.3 241.1L64.1 241.0L65.8 239.1L68.1 239.3L69.1 241.0L69.2 242.9L68.7 244.4L67.7 244.3L67.0 245.6L65.5 245.3L65.6 247.1L70.5 247.7L71.9 247.2L70.4 250.0L72.0 250.0L71.3 250.6L71.5 251.0L72.3 251.1L72.5 250.6L73.0 251.3L73.4 250.7L73.5 251.5L72.3 251.5L71.9 252.8L72.7 253.6L74.7 253.6L73.1 254.7L73.4 255.0L72.7 255.9L73.4 256.2L71.5 256.8L71.1 258.7L70.5 258.3L69.3 260.6L68.8 260.6L68.4 261.9L69.2 262.5L68.0 262.8ZM96.1 224.0L93.9 226.4L94.4 225.5L93.5 225.2L93.8 224.8L93.3 224.3L92.3 226.0L92.7 226.7L92.3 227.2L91.9 227.0L90.6 227.6L90.5 226.5L91.2 225.8L91.5 226.5L92.0 225.8L90.8 225.1L90.3 226.2L87.0 227.1L86.7 226.6L85.6 227.4L85.7 228.1L83.9 228.8L82.1 228.7L81.5 227.1L81.7 225.8L78.9 225.9L77.0 228.1L76.8 232.9L75.5 234.0L76.0 235.9L74.0 237.2L74.7 236.0L75.1 236.1L75.1 235.4L71.1 232.8L70.7 233.4L69.9 233.3L70.6 232.2L69.3 231.6L66.9 232.0L66.6 233.0L65.1 232.1L64.5 233.2L64.2 232.7L63.7 233.0L63.6 232.0L61.6 234.2L60.9 233.7L60.2 234.0L59.1 232.1L58.0 231.8L56.3 234.3L55.8 234.2L56.1 231.7L55.3 230.5L56.2 229.1L55.4 227.3L55.8 225.8L58.0 225.2L56.4 225.0L56.6 224.5L57.0 224.1L57.8 224.7L58.7 224.4L60.2 225.5L60.2 224.3L61.5 224.1L61.9 224.7L61.1 224.5L60.8 225.5L64.1 224.4L64.7 222.5L65.8 221.9L66.5 220.5L67.0 220.6L67.0 219.7L67.9 219.9L71.1 218.7L71.4 217.8L74.3 215.5L75.5 213.8L78.5 211.8L79.9 209.6L83.6 207.2L84.2 205.4L83.5 204.3L85.4 204.1L85.0 203.7L86.7 203.0L88.9 202.8L90.8 201.2L91.9 201.9L94.6 201.8L93.4 202.5L93.6 203.2L95.8 204.1L98.6 202.5L101.0 203.1L109.1 202.2L113.9 199.8L120.1 200.4L122.6 198.4L124.9 197.8L126.2 199.8L125.4 200.1L124.3 202.3L125.2 201.3L125.6 201.9L125.1 202.3L126.6 203.0L126.4 204.2L126.9 203.4L127.7 203.5L126.7 202.4L128.7 201.1L128.5 201.7L128.9 202.7L129.4 202.2L129.4 203.2L130.3 203.3L131.6 202.3L132.0 202.5L131.2 203.4L132.8 203.3L133.2 202.5L132.8 202.7L132.5 201.9L134.6 202.5L134.1 201.8L134.9 201.6L134.3 200.3L136.0 201.0L137.0 200.6L136.6 198.6L137.5 197.9L138.0 199.1L137.6 199.6L138.3 200.0L138.8 197.7L137.1 195.6L136.7 193.3L139.1 189.3L139.2 188.3L140.4 188.1L143.3 185.6L148.2 178.9L149.5 175.8L148.8 171.1L147.9 170.6L149.2 166.5L150.7 165.7L152.2 165.7L155.0 164.0L157.9 163.1L158.6 163.4L158.9 164.6L157.1 165.4L157.3 167.4L154.9 168.0L153.4 169.9L152.3 169.3L152.6 168.9L152.1 169.2L151.0 172.1L152.1 172.0L152.9 172.7L154.0 171.6L154.1 174.2L153.0 176.1L153.3 176.8L155.7 178.3L158.0 178.4L159.3 177.5L160.3 174.9L167.5 172.4L170.7 170.2L173.0 170.0L177.9 166.1L181.1 161.8L182.9 157.2L186.2 154.7L188.9 153.8L191.6 151.2L193.0 144.9L194.7 141.1L197.4 137.7L199.7 129.0L201.0 127.7L201.4 126.1L202.0 119.8L201.5 117.9L200.5 116.8L199.8 116.4L197.2 117.2L196.4 115.9L196.3 114.3L198.2 115.2L200.7 111.9L201.5 107.4L200.2 106.2L199.9 103.2L198.8 102.4L201.8 99.3L203.0 99.7L205.2 98.7L206.2 94.1L207.0 95.0L207.0 94.3L207.6 94.2L206.3 93.9L205.8 92.5L205.0 92.0L206.2 91.7L206.5 89.4L208.4 91.1L209.8 90.2L211.2 90.8L211.1 92.8L212.3 97.6L213.8 97.9L215.0 96.4L214.4 95.6L215.3 94.5L216.2 94.9L216.7 96.0L219.0 97.2L220.7 94.9L221.5 91.6L220.3 89.5L219.6 89.2L219.4 90.0L218.0 91.1L216.7 90.8L214.0 92.1L213.3 91.8L213.9 88.2L215.5 84.1L218.8 85.5L221.4 87.7L223.1 87.3L224.4 86.2L223.2 91.5L224.0 101.2L224.8 103.3L225.5 103.9L226.2 103.7L228.1 105.7L230.2 109.4L230.0 110.6L231.0 111.6L230.5 113.0L232.2 114.5L232.1 115.9L233.1 118.9L232.4 122.3L233.6 121.5L233.5 122.6L234.1 123.3L232.2 125.0L232.9 125.3L233.6 124.6L233.9 124.9L231.5 127.6L232.7 127.2L232.7 127.7L231.4 128.7L231.4 129.2L232.1 129.2L231.9 129.9L231.1 130.0L231.6 130.8L230.5 131.1L231.6 132.2L230.1 132.3L230.9 132.9L230.1 133.0L230.5 133.7L228.6 133.4L228.7 135.1L227.9 134.7L228.1 134.2L227.2 134.4L227.8 137.1L227.2 136.3L226.4 136.5L226.4 137.7L225.4 138.7L226.1 140.0L224.4 140.8L225.5 141.3L224.5 142.6L225.8 143.6L225.7 144.4L225.2 143.8L225.1 145.1L224.5 145.4L224.8 146.1L225.8 146.3L225.0 146.5L225.7 147.9L225.4 148.6L224.4 147.9L223.9 146.4L221.9 145.8L219.9 146.5L219.7 147.5L219.1 146.5L218.3 146.7L217.8 147.8L218.3 148.0L216.5 150.5L215.7 154.5L217.4 159.2L217.7 166.1L217.1 170.9L216.4 174.2L213.9 175.8L211.0 183.3L211.1 186.1L210.1 187.7L211.3 193.0L215.1 198.8L214.8 199.5L214.3 198.9L211.6 199.4L208.8 201.9L207.2 205.5L207.7 207.1L207.3 209.1L206.2 210.5L205.8 210.1L204.9 210.8L203.2 210.6L202.7 211.5L200.9 212.6L199.9 214.9L198.5 215.0L198.2 214.3L197.2 213.9L197.1 213.5L199.0 213.0L198.4 212.5L198.2 209.9L198.9 208.2L198.7 207.2L197.6 206.7L198.2 206.5L198.6 205.6L199.3 205.8L199.5 204.7L201.2 203.7L202.7 201.8L201.2 200.0L200.3 199.8L199.4 200.9L198.0 200.4L197.7 201.1L197.3 200.1L197.7 202.9L195.4 204.1L196.1 204.5L196.1 205.1L195.3 205.1L195.4 207.1L197.0 208.1L196.7 208.9L195.7 209.2L196.1 210.3L194.9 210.4L194.7 209.0L195.1 208.8L193.8 206.9L189.6 207.2L187.4 208.4L187.6 210.3L187.0 210.1L186.3 212.0L186.8 212.1L186.5 213.1L187.4 214.2L187.3 215.6L185.1 218.3L185.0 219.9L184.2 219.7L182.5 221.0L181.1 219.1L181.5 217.9L181.2 215.4L181.8 214.9L181.3 213.4L181.7 212.5L183.7 212.4L182.0 210.6L180.3 210.3L178.0 211.1L177.1 212.4L177.2 213.2L177.6 212.7L177.3 213.4L175.0 214.7L174.6 216.5L172.6 218.7L172.2 220.1L172.9 221.0L168.6 219.6L165.8 220.1L161.9 219.4L153.4 221.3L154.4 219.6L154.9 220.4L157.7 218.3L158.0 219.2L158.2 218.4L158.6 218.4L158.2 218.2L158.4 217.6L156.8 216.7L155.9 217.7L155.5 217.2L153.5 217.3L152.5 216.3L152.9 214.5L151.8 217.5L152.8 219.0L150.9 218.2L151.0 216.3L150.3 214.2L151.4 211.3L150.8 212.2L150.5 211.5L150.6 212.4L150.0 212.1L150.0 212.6L148.8 212.5L147.8 213.3L147.4 215.2L145.7 217.7L145.5 219.3L146.0 220.9L147.4 221.1L152.0 224.4L151.9 225.3L151.2 225.5L151.8 225.8L151.3 226.3L151.5 227.5L149.9 227.8L149.6 227.4L150.7 227.6L150.7 226.7L148.8 227.0L148.5 226.2L146.9 227.5L145.6 227.4L145.5 228.2L144.8 228.1L142.6 229.1L142.0 229.7L142.2 231.0L141.3 230.6L140.7 231.3L141.7 232.4L141.6 233.3L140.9 232.9L140.5 233.3L140.9 234.0L138.9 234.9L137.0 239.6L136.2 240.3L136.6 240.8L134.2 242.5L133.4 243.9L133.5 243.0L128.4 241.6L126.5 239.2L127.5 238.4L125.0 237.0L123.2 234.8L122.2 235.1L122.9 233.6L122.5 233.2L123.9 232.2L122.8 231.4L123.2 230.0L124.3 229.8L123.5 228.3L122.2 227.5L122.9 226.5L124.6 226.0L127.2 223.2L127.9 221.8L127.9 219.1L125.9 218.8L125.3 219.4L125.3 218.9L124.8 219.1L125.1 219.9L124.3 219.4L124.2 219.9L122.0 220.4L120.6 220.1L117.2 217.6L113.6 217.8L113.2 217.2L111.0 218.8L108.6 218.4L109.8 219.0L107.8 220.2L108.3 220.2L108.2 220.6L107.1 221.2L105.8 220.7L104.3 221.2L104.4 221.8L105.4 221.0L106.0 221.3L104.3 223.9L102.5 223.6L102.5 224.1L102.0 224.0L100.9 222.4L96.9 224.4L97.7 223.2L96.2 223.4L96.1 224.0ZM293.1 47.6L293.9 48.0L290.7 49.2L289.3 51.9L285.7 51.8L283.0 52.7L282.8 53.5L283.6 53.7L282.1 54.6L280.9 54.4L281.1 55.4L278.7 55.5L278.3 54.4L277.6 54.3L276.6 55.6L277.4 56.5L276.7 56.7L274.5 56.2L272.3 56.5L270.1 55.2L267.8 55.7L263.1 58.3L258.1 63.1L254.5 68.6L254.3 72.4L252.8 76.4L248.3 72.9L240.3 69.6L235.6 65.9L234.0 65.7L230.1 63.1L227.2 62.8L223.9 63.8L218.5 67.2L216.6 69.0L215.9 68.5L216.8 68.2L215.8 67.7L215.4 66.6L212.8 63.8L208.4 63.8L206.2 66.4L205.7 69.8L209.8 72.9L212.4 72.3L216.6 76.6L218.7 77.5L220.2 78.9L217.1 80.6L214.2 79.5L212.4 80.0L212.7 78.7L211.6 78.4L210.7 80.2L208.3 81.2L208.0 84.2L205.4 85.2L204.4 86.8L201.7 85.9L200.7 83.2L202.4 78.9L203.1 78.4L203.4 75.3L201.5 72.9L199.9 72.2L197.8 70.3L197.3 68.8L198.5 66.6L198.6 62.6L199.7 61.6L201.7 61.4L203.4 60.0L204.3 58.9L205.2 60.0L205.9 59.8L207.3 57.0L209.4 55.3L208.8 53.6L206.3 50.3L206.8 48.8L208.0 48.8L208.6 47.9L213.8 51.4L217.2 50.7L217.4 51.8L219.7 52.5L221.9 51.3L223.8 49.0L224.0 47.2L222.8 44.9L223.2 43.8L222.4 41.2L223.4 39.4L225.4 38.6L227.3 36.7L227.7 34.2L227.5 30.0L228.9 27.1L229.7 22.9L229.0 18.1L226.2 11.7L227.4 9.1L227.4 7.2L227.8 7.0L228.2 7.9L230.1 7.4L232.1 5.5L241.6 15.4L243.1 18.1L248.6 24.0L254.5 28.0L255.2 29.1L261.3 31.8L259.8 31.9L260.6 33.3L263.9 33.6L264.6 32.9L266.8 32.9L267.6 33.5L266.6 34.9L267.4 35.1L268.8 33.1L269.3 34.8L270.9 36.4L277.5 37.0L284.1 31.4L286.3 28.7L286.8 30.6L283.2 36.4L282.0 39.9L282.7 41.7L284.4 43.6L285.8 48.0L287.1 49.2L285.2 48.4L285.1 49.0L286.4 50.0L289.1 50.7L288.8 49.9L290.2 48.6L291.4 47.7L293.1 47.6ZM90.5 190.8L90.2 192.1L89.6 191.8L89.0 192.5L88.6 192.1L88.9 191.7L90.5 190.8ZM72.2 54.9L71.5 56.0L69.5 55.4L70.1 54.9L70.2 54.2L71.2 54.5L70.7 54.0L72.2 54.9ZM20.7 361.8L19.6 363.4L18.5 363.9L18.0 363.5L18.2 362.6L19.5 362.6L20.7 361.8ZM42.0 343.7L41.1 345.5L40.1 345.2L42.0 343.7ZM43.9 268.2L44.5 269.0L44.2 270.0L43.5 269.6L43.3 268.1L43.9 268.2ZM192.9 231.5L193.5 230.5L194.3 231.0L193.7 232.0L192.9 231.5ZM89.3 228.7L88.6 228.9L89.0 227.8L89.5 227.0L90.1 227.4L90.2 228.4L89.3 228.7ZM25.3 354.8L26.0 355.6L25.4 356.9L24.7 357.4L24.2 356.6L23.6 354.5L23.8 353.3L24.7 352.8L25.3 354.8ZM52.3 304.3L51.1 306.7L49.2 307.2L48.3 306.6L47.5 303.9L48.3 303.8L49.5 302.4L52.3 304.3ZM58.2 295.1L58.8 296.2L58.4 299.6L57.2 301.4L56.9 304.3L55.7 304.6L55.1 304.4L55.0 302.6L56.4 301.0L56.5 298.4L58.2 295.1ZM48.0 262.1L48.9 262.1L47.3 264.8L47.2 263.8L45.3 264.4L44.9 263.6L47.3 261.8L48.0 262.1ZM44.1 261.4L44.7 262.7L44.7 265.5L41.7 268.5L41.6 267.2L40.8 267.2L41.8 266.4L42.5 266.2L41.4 266.0L41.1 265.2L42.0 262.7L41.5 261.7L44.1 261.4ZM23.6 258.9L23.9 259.5L22.0 259.4L21.9 260.9L21.3 260.3L20.0 260.5L19.1 260.1L19.5 259.0L19.7 259.5L20.1 256.8L20.7 257.5L22.5 256.4L23.6 258.9ZM27.1 252.7L28.3 252.4L28.4 252.8L27.1 254.1L26.6 256.1L26.1 253.8L25.2 253.5L25.5 253.1L26.4 252.9L26.3 251.7L26.9 252.0L27.3 249.2L27.1 252.7ZM34.4 244.4L34.1 246.2L32.7 248.6L31.5 249.1L31.0 248.9L31.1 248.3L31.9 248.8L31.5 248.2L32.2 247.8L32.6 245.6L33.9 245.2L33.9 244.5L34.4 244.4ZM37.9 237.2L38.3 237.6L37.3 237.9L37.1 238.7L36.0 237.8L35.8 237.2L36.5 237.5L36.1 237.0L36.5 235.3L37.8 235.8L37.7 236.6L38.3 237.0L37.9 237.2ZM77.1 235.3L76.9 235.6L76.4 234.3L77.0 233.7L78.6 234.8L80.0 234.0L80.7 234.2L79.6 234.8L79.4 235.9L78.7 235.7L78.5 235.0L77.1 235.3ZM30.5 227.2L31.1 227.1L29.9 230.2L28.9 230.8L28.3 230.6L28.8 226.3L29.1 227.0L30.0 226.4L30.5 227.2ZM121.3 220.8L121.7 221.3L119.6 225.4L120.6 227.4L117.0 229.0L116.5 228.4L116.8 227.8L115.9 227.5L116.2 226.3L116.8 226.3L118.1 223.9L121.3 220.8ZM32.7 220.5L33.1 221.2L31.2 225.1L31.8 224.7L31.9 226.1L30.7 226.8L30.4 226.4L31.0 226.3L31.1 225.7L30.4 226.0L30.4 225.2L30.1 226.0L29.5 225.8L29.9 225.4L29.8 224.2L30.5 223.7L29.9 223.6L30.7 222.2L30.2 221.8L30.7 220.0L31.6 220.0L32.3 219.0L33.0 218.9L33.3 220.2L32.7 220.5ZM10.7 216.7L10.5 219.0L9.2 219.0L8.6 217.6L7.9 218.7L7.3 217.8L6.8 215.6L8.0 214.2L8.6 214.7L8.0 215.6L8.3 216.3L9.0 216.8L10.7 216.7ZM95.2 187.9L95.4 189.2L94.7 189.4L94.6 190.2L92.4 189.2L92.5 187.8L94.0 186.6L95.2 187.9ZM193.9 70.1L193.0 73.4L192.2 73.9L191.9 72.9L191.9 71.2L193.9 70.1ZM222.3 12.4L222.0 13.3L221.1 13.8L219.1 12.4L219.1 11.6L220.3 10.9L222.3 12.4ZM217.8 6.9L218.2 7.4L217.6 10.6L217.0 7.5L216.5 6.6L217.8 6.9ZM111.2 221.8L110.9 224.3L110.2 224.0L110.4 223.5L109.2 224.5L109.2 223.6L107.9 223.3L108.1 222.5L111.2 221.8ZM10.7 216.1L9.1 216.1L9.6 214.7L9.9 214.9L9.8 215.6L10.3 215.1L10.7 216.1ZM26.0 254.5L25.9 255.5L25.2 255.2L25.1 254.5L25.4 254.6L25.3 253.9L26.0 254.5ZM91.3 191.1L91.3 192.0L90.6 192.9L90.6 191.7L91.3 191.1ZM236.0 369.0L236.9 369.2L236.7 369.8L236.2 369.8L236.0 369.0ZM36.9 318.4L37.6 318.6L37.1 319.4L36.9 318.4ZM39.8 314.1L40.2 315.2L38.9 314.6L39.1 313.9L39.8 314.1ZM77.3 236.8L77.8 237.3L76.7 237.0L77.3 236.8ZM189.4 225.0L189.9 224.5L189.6 226.1L189.2 226.0L189.4 225.0ZM285.8 43.5L286.7 44.3L285.4 45.0L286.1 44.1L284.1 43.1L285.8 43.5ZM6.5 376.0L6.1 376.7L5.7 376.2L6.5 376.0ZM45.0 302.4L45.7 302.8L45.2 303.3L44.5 302.6L43.8 302.0L45.0 302.4ZM16.8 369.9L16.7 370.4L15.9 369.9L16.4 369.5L16.8 369.9ZM35.0 322.5L35.2 322.1L35.3 322.6L35.0 322.5ZM40.6 312.3L39.9 312.0L40.3 311.6L40.6 312.3ZM40.6 295.0L40.7 295.5L40.0 295.4L40.6 295.0ZM195.0 235.0L195.0 235.6L194.4 235.4L194.6 234.8L195.0 235.0ZM2.1 223.9L1.5 224.6L0.9 223.8L0.9 223.4L2.1 223.9ZM6.1 222.8L5.9 223.1L5.2 222.6L4.9 222.2L5.6 221.9L6.1 222.8ZM23.0 212.6L22.7 213.2L22.5 212.4L22.4 211.9L22.9 211.8L23.0 212.6ZM190.5 84.5L191.2 84.5L190.6 84.9L190.5 84.5ZM40.4 274.8L40.4 275.6L39.8 275.9L39.1 275.3L38.6 275.2L39.0 274.5L40.0 275.2L40.4 274.8ZM45.4 266.3L45.7 266.7L44.9 267.2L45.4 266.3ZM48.6 260.4L48.3 261.6L48.0 260.7L48.1 260.1L48.6 260.4ZM82.4 257.6L82.5 258.1L82.0 258.0L82.4 257.6ZM24.0 256.1L23.4 257.1L22.9 256.7L23.1 255.7L23.5 256.4L23.3 255.7L24.0 256.1ZM24.8 255.0L24.6 256.3L24.2 255.7L23.6 255.2L24.4 255.4L24.8 255.0ZM27.7 246.6L27.6 247.6L26.9 247.3L27.7 246.6ZM83.6 232.5L83.0 233.7L82.9 233.1L83.6 232.5ZM90.9 229.3L89.8 230.5L89.8 229.7L89.9 229.0L90.9 229.3ZM85.2 228.9L85.5 229.3L85.1 229.4L84.4 229.0L85.2 228.9ZM88.1 227.3L88.0 228.4L87.0 228.5L86.9 228.0L88.1 227.3ZM78.8 226.8L78.9 227.2L77.7 227.9L78.8 226.8ZM124.5 224.3L125.1 223.8L125.4 224.2L124.8 224.5L124.5 224.3ZM106.1 223.4L106.9 223.1L106.7 223.7L106.1 223.4ZM151.4 222.3L151.4 222.5L150.8 222.6L151.4 222.3ZM14.3 220.1L13.4 220.4L13.3 219.9L14.3 220.1ZM15.7 216.6L16.6 216.8L16.3 217.7L15.9 217.4L14.9 216.5L15.7 216.6ZM13.4 216.3L13.7 216.7L13.2 217.0L12.9 216.6L13.4 216.3ZM154.0 170.6L153.8 171.2L152.3 171.7L151.9 170.7L154.0 170.6ZM80.6 58.6L80.7 59.2L79.8 58.6L80.3 57.3L80.6 58.6ZM38.0 276.1L38.3 277.2L37.2 279.2L36.4 279.5L36.0 278.9L38.0 276.1ZM236.0 377.8L235.9 378.3L235.5 378.1L234.7 376.3L235.6 376.7L236.0 377.8ZM30.3 348.8L30.7 348.7L31.1 349.4L29.2 349.2L28.7 347.3L29.8 347.7L29.5 348.3L30.3 348.8ZM197.7 249.8L199.1 250.7L198.2 251.7L197.0 250.1L197.1 249.6L197.7 249.8ZM82.3 231.3L80.7 231.0L81.5 229.5L82.2 229.4L82.2 230.6L82.7 230.8L82.3 231.3ZM6.1 219.3L6.7 220.3L6.4 221.3L5.4 220.7L5.5 220.1L5.8 218.7L6.3 218.7L6.1 219.3ZM191.8 217.4L192.4 218.2L192.2 219.4L190.7 218.6L190.8 217.0L191.8 217.4ZM21.5 215.6L21.1 216.1L21.4 217.2L20.5 216.8L20.0 217.8L20.4 218.5L18.9 218.8L19.4 218.4L19.2 217.6L18.7 217.9L18.5 217.3L19.2 216.3L18.0 216.8L17.5 215.4L18.7 214.8L19.9 215.2L19.3 213.9L20.6 213.3L20.8 212.4L21.3 214.3L21.0 215.5L21.5 215.6ZM55.9 162.8L55.8 164.4L54.7 164.3L54.5 163.3L55.9 162.8ZM298.3 46.4L298.1 47.0L297.3 47.2L298.3 46.4ZM295.8 46.6L295.2 47.0L295.1 46.6L294.9 46.2L295.8 46.6ZM14.9 374.8L14.5 376.7L13.4 378.1L12.1 378.3L11.8 379.6L10.5 379.7L8.7 381.7L7.2 381.8L8.3 384.4L6.8 384.3L5.9 386.7L6.8 386.9L5.7 388.1L5.2 388.8L4.0 388.9L3.8 386.3L5.3 384.8L5.3 381.9L6.5 381.7L9.0 379.4L8.8 378.8L7.9 378.5L7.6 376.8L9.4 376.9L9.5 377.9L10.5 377.8L13.3 374.5L13.7 373.1L14.9 374.8ZM36.8 342.0L36.9 342.6L35.4 343.2L33.5 345.4L32.7 345.4L32.2 346.2L33.0 346.9L31.9 347.9L31.1 347.9L31.5 348.8L30.1 347.6L29.8 346.6L28.8 346.6L27.9 346.1L29.9 346.1L30.2 345.5L29.2 345.1L30.8 343.9L33.1 342.8L33.8 343.3L35.5 341.6L35.6 342.5L36.2 341.0L36.8 342.0ZM176.5 152.5L178.3 152.4L178.3 153.1L176.9 156.0L175.0 157.2L172.6 157.6L173.7 156.8L173.7 155.7L174.6 154.5L174.2 153.9L173.1 154.3L173.2 152.1L176.8 147.6L177.5 147.8L176.1 152.2L176.2 152.8L176.5 152.5ZM116.3 236.1L117.3 236.0L114.5 237.4L110.3 241.2L108.1 247.8L104.2 242.7L101.2 241.9L99.0 242.3L96.8 243.5L96.4 244.5L94.6 245.5L94.0 245.3L93.4 246.0L93.7 247.4L92.8 248.8L92.9 249.3L92.0 249.8L90.9 252.0L90.2 251.7L89.4 252.7L89.4 255.1L88.6 255.4L89.8 257.6L89.4 258.2L88.0 256.9L86.1 257.6L84.7 256.6L83.4 257.4L83.4 256.4L84.7 254.3L83.4 254.3L82.3 253.7L82.5 254.0L81.7 253.9L82.0 254.5L81.5 254.6L80.9 253.8L81.4 252.6L80.9 251.7L80.1 251.5L79.5 252.1L79.9 251.1L80.9 251.4L80.6 250.2L81.2 249.9L80.4 249.7L80.6 248.8L79.7 248.5L80.7 248.4L81.2 249.1L82.1 248.0L82.0 247.3L81.1 247.0L81.8 246.3L80.1 246.5L79.4 246.2L80.0 245.7L79.6 244.6L80.1 243.7L79.2 243.2L77.4 243.8L75.5 245.3L75.1 244.8L73.6 245.6L74.9 244.4L76.1 244.2L76.1 243.7L80.0 241.9L81.4 240.1L84.2 238.3L84.8 234.6L85.5 234.5L85.7 232.8L88.1 231.4L88.2 230.5L87.7 230.3L88.5 230.0L91.4 234.1L94.5 232.9L97.5 233.4L99.6 231.2L99.6 229.1L98.3 227.6L100.5 228.2L103.9 225.5L106.6 225.9L107.6 225.0L108.0 226.4L108.8 225.8L109.7 226.4L109.4 227.0L111.7 227.8L112.4 228.7L115.6 228.0L115.0 229.1L115.6 229.2L114.8 232.0L115.0 232.7L115.5 232.5L116.6 234.0L115.6 235.6L116.8 235.7L116.3 236.1Z"};
+const proj=(lat,lon)=>[(lon-MAP.LON0)*MAP.k*MAP.sx,(MAP.LAT1-lat)*MAP.sx];
+function mapSvg(pins,label){return `<svg class="map" viewBox="0 0 ${MAP.W} ${MAP.H}" role="img" aria-label="${esc(label||'Map of Ireland')}"><path class="land" d="${MAP.d}"/>${pins.map(([lat,lon,col],i)=>{const[x,y]=proj(lat,lon);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="--pc:${col};animation-delay:${.15+i*.15}s" class="pin"><circle class="ring" r="16"/><circle r="9" class="dot"/></g>`}).join('')}</svg>`}
+
+// ---- Helpers ----
+const EPOCH=Date.UTC(2026,11,1);   // puzzle #1 = 1 Dec 2026
+const now=new Date();
+const todayNum=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-EPOCH)/864e5)+1;
+const app=document.getElementById('app'),dayLbl=document.getElementById('dayLbl');
+const KEY='japanguessr';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').trim().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+// Edit distance that also counts swapped neighbouring letters as one typo
+function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:99):j}return d[m][n]}
+// Forgiving matching: ignores case, fadas, punctuation, spacing, filler words ("the", "of", "county"…),
+// optional place words ("river", "lough", "island"…), word order and doubled letters, then allows typos.
+const FILLER=/\b(the|a|an|and|of|co|county|saint|st)\b/g,PLACE=/\b(river|lough|lake|loch|island|isle|islands|mountain|mount|mt|cliff|cliffs|bay|head)\b/g;
+function keys(str){
+  const s=String(str).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').replace(FILLER,' ');
+  const out=new Set();
+  for(const v of [s,s.replace(PLACE,' ')]){const w=v.split(' ').filter(Boolean);if(!w.length)continue;out.add(w.join(''));out.add([...w].sort().join(''))}
+  return [...out].map(k=>k.replace(/(.)\1+/g,'$1'));
+}
+const tolFor=n=>n<=3?0:n<=6?1:n<=10?2:3;
+function matches(guess,q){
+  const gs=keys(guess);if(!gs.length)return false;
+  return [q.a,...q.alt].some((x,i)=>keys(x).some(t=>gs.some(g=>g===t||(i===0&&t.length>=5&&g.includes(t)&&g.length<=t.length+12)||lev(g,t)<=tolFor(t.length))));
+}
+// How close a wrong guess was: 'close' if nearly spelled right or it shares a real word with an answer
+function closeness(guess,q){
+  if(matches(guess,q))return 'ok';
+  const gs=keys(guess),words=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').replace(FILLER,' ').replace(PLACE,' ').split(' ').filter(w=>w.length>=3);
+  const gw=new Set(words(guess));
+  return [q.a,...q.alt].some(x=>words(x).some(w=>gw.has(w))||keys(x).some(t=>gs.some(g=>lev(g,t)<=tolFor(t.length)+2)))?'close':'miss';
+}
+// Letter blanks: word lengths from the start, first letters from hint 3, last letters too from hint 5
+const blanks=(a,h)=>a.split(' ').map(w=>[...w].map((c,i,r)=>!/\p{L}/u.test(c)||(h>=3&&i===0)||(h>=5&&i===r.length-1)?c:'_').join(' ')).join('   ');
+const pattern=a=>a.split(' ').map(w=>[...w].map((c,i)=>i===0||!/\p{L}/u.test(c)?c:'_').join('')).join('   ');
+const worth=w=>Math.max(MIN_SOLVED,POINTS[w.hints-1]-WRONG_PTS*w.misses.length);
+const pts=w=>w.status==='ok'?worth(w):0;
+
+// ---- State ----
+let S=null,tick=null;
+function save(){const st=store.get();st.days=st.days||{};st.days[S.day]={phase:S.phase,idx:S.idx,words:S.words.map(({hints,misses,status,hit})=>({hints,misses,status,hit}))};store.set(st)}
+function load(n){
+  S={day:n,idx:0,phase:'intro',words:BANK[(n-1)%BANK.length].map(q=>({q,hints:1,misses:[],status:'todo'})),fresh:-1,msg:''};
+  const saved=store.get().days?.[n];
+  if(saved){S.phase=saved.phase;S.idx=saved.idx;saved.words.forEach((w,i)=>Object.assign(S.words[i],w))}
+  dayLbl.textContent='Puzzle #'+n;document.getElementById('dateLbl').textContent=new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});render();
+}
+const cur=()=>S.words[S.idx];
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+
+// ---- Rendering ----
+const steps=()=>`<div class="steps" aria-label="Progress">${S.words.map((x,i)=>{const G=GENRES[i];const cls=x.status==='ok'?'ok':x.status==='fail'?'fail':i===S.idx?'on':'';return `<div class="step ${cls}" style="--sg:${G.col}"><span>${G.icon}</span><span class="nm">${G.name}</span><span class="st">${x.status==='ok'?pts(x):x.status==='fail'?'✕':''}</span></div>`}).join('')}</div>`;
+function confetti(){const c=['#9be36a','#ffd166','#ff8fb8','#6fd0ff','#fff'];return `<div class="confetti" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${c[i%5]};animation-delay:${(i%7)*.06}s"></i>`).join('')}</div>`}
+function render(){
+  if(tick){clearInterval(tick);tick=null}
+  if(S.phase==='intro')return renderIntro();
+  if(S.phase==='done')return renderDone();
+  const w=cur(),g=GENRES[S.idx],ended=w.status!=='todo',showN=ended?5:w.hints,val=ended?pts(w):worth(w);
+  const hintLi=(t,i)=>`<li style="--h:${HEAT[i]}" class="hint ${i===showN-1&&!ended?'latest':'old'} ${i===S.fresh?'new':''}"><b>${i+1}</b><p>${esc(t)}</p></li>`;
+  app.innerHTML=`${steps()}
+  <section class="card" style="--g:${g.col}">
+   <div class="top"><div class="genre"><i>${g.icon}</i>${g.name}</div>
+    <div class="worth"><b id="val">${val}<small>pts</small></b><div class="meter" aria-hidden="true">${POINTS.map((_,i)=>`<span style="--h:${HEAT[i]}" class="${!ended&&i>=w.hints-1||ended&&w.status==='ok'&&i>=w.hints-1?'on':''}"></span>`).join('')}</div></div></div>
+   <ol class="hints" aria-live="polite">${w.q.h.slice(0,showN).map(hintLi).join('')}</ol>
+   ${ended?`${w.misses.length||w.hit?`<ul class="misses" aria-label="Your guesses">${guessChips(w)}</ul>`:''}
+     <div class="result reveal ${w.status}">${w.status==='ok'?confetti():''}<div><small>${w.status==='ok'?'✓ Got it on hint '+w.hints:'The answer was'}</small><div class="ans">${esc(w.q.a)}</div><div class="gain">+${pts(w)} pts</div><div class="jp" lang="ja">${esc(w.q.jp)}</div>${w.q.p?`<div class="where">📍 ${esc(w.q.p[2])}</div>`:''}</div>${w.q.p?mapSvg([[w.q.p[0],w.q.p[1],g.col]],'Map showing '+w.q.p[2]):''}</div>
+     <div class="learn"><b>💡 Did you know?</b> ${esc(w.q.learn)}</div>
+     <button class="primary" id="go">${S.idx<2?'Next: '+GENRES[S.idx+1].icon+' '+GENRES[S.idx+1].name+' →':'See my score →'}</button>`:
+    `<div class="blanks" aria-label="Answer has ${w.q.a.replace(/[^\p{L}]/gu,'').length} letters">${esc(blanks(w.q.a,w.hints))}<small>${w.hints<3?'First letters appear at hint 3':w.hints<5?'Last letters appear at hint 5':'First and last letters shown'}</small></div>
+     <form class="guess" id="f" autocomplete="off"><label class="sr" for="g">Your answer</label><input id="g" placeholder="Type your answer…" enterkeyhint="go" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false"><button class="primary" type="submit">Guess</button></form>
+     <ul class="misses" id="misses" aria-label="Your guesses">${guessChips(w)}</ul>
+     <p class="msg" id="msg" role="status">${esc(S.msg)||`Wrong guesses cost ${WRONG_PTS} pts. Hints cost 20.`}</p>
+     ${w.hints<5?`<button class="unlock" id="hint" style="--h:${HEAT[w.hints]}"><span class="lk">🔒</span>Reveal hint ${w.hints+1}<span class="cost">−20 pts</span></button>
+       ${w.hints<4?`<p class="locked">${w.hints===3?'Hint 5 is':`Hints ${w.hints+2}–5 are`} locked after that</p>`:''}`:
+      `<button class="link" id="give">Give up (0 pts)</button>`}
+     ${w.misses.length?`<p class="legend"><span style="--c:var(--coral)">Wrong</span><span style="--c:var(--amber)">Close</span><span style="--c:var(--ok)">Right</span></p>`:''}`}
+  </section>`;
+  S.fresh=-1;
+  const f=document.getElementById('f');
+  if(f){const inp=document.getElementById('g');f.onsubmit=e=>{e.preventDefault();guess(inp)};
+    // On phones, don't pop the keyboard up by itself; when it opens, keep the newest hint and the box in view
+    if(!TOUCH)inp.focus();
+    inp.addEventListener('focus',()=>{if(TOUCH)setTimeout(()=>{const l=app.querySelector('.hint.latest');(l||f).scrollIntoView({block:'start',behavior:'smooth'})},300)})}
+  const h=document.getElementById('hint');if(h)h.onclick=()=>nextHint('');
+  const gv=document.getElementById('give');if(gv)gv.onclick=()=>nextHint('');
+  const go=document.getElementById('go');if(go){go.onclick=next;if(TOUCH){const r=app.querySelector('.result');r&&r.scrollIntoView({block:'center',behavior:'smooth'})}else go.focus()}
+}
+function guessChips(w){return [...w.misses.map(m=>[m,closeness(m,w.q)]),...(w.hit?[[w.hit,'ok']]:[])].map(([m,c],i,a)=>`<li class="${c} ${i===a.length-1&&S.popLast?'pop':''}">${esc(m)}</li>`).join('')}
+function guess(inp){
+  const w=cur(),v=inp.value.trim();if(!v)return;
+  if(matches(v,w.q)){w.status='ok';w.hit=v;S.msg='';save();inp.blur();return render()}
+  const msg=document.getElementById('msg'),f=document.getElementById('f');
+  if(w.misses.some(m=>norm(m)===norm(v))){msg.textContent='You already tried that.';inp.select();return}
+  w.misses.push(v);save();
+  const c=closeness(v,w.q);
+  S.msg=(c==='close'?'So close! Check the spelling, or part of it is right.':'Not quite.')+` −${WRONG_PTS} pts.`;
+  const vb=document.getElementById('val');if(vb)vb.innerHTML=worth(w)+'<small>pts</small>';
+  // Update in place (no re-render) so the phone keyboard stays open
+  S.popLast=true;document.getElementById('misses').innerHTML=guessChips(w);S.popLast=false;
+  msg.textContent=S.msg;inp.value='';
+  f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
+  if(!app.querySelector('.legend'))f.parentNode.insertAdjacentHTML('beforeend','<p class="legend"><span style="--c:var(--coral)">Wrong</span><span style="--c:var(--amber)">Close</span><span style="--c:var(--ok)">Right</span></p>');
+}
+function nextHint(prefix){
+  const w=cur();
+  if(w.hints>=5){w.status='fail';S.msg='';save();return render()}
+  w.hints++;S.fresh=w.hints-1;S.msg=prefix+'Hint '+w.hints+' revealed.';save();render();
+}
+function next(){if(S.idx<2){S.idx++;S.msg=''}else S.phase='done';save();render()}
+function renderIntro(){
+  app.innerHTML=`<section class="panel"><div class="intro-top"><h2>Learn Japan, three answers a day.</h2>${mapSvg([])}</div>
+   <div class="tiles">${GENRES.map(g=>`<div style="--g:${g.col}"><span>${g.icon}</span>${g.name}</div>`).join('')}</div>
+   <ul class="rules">
+    <li><span>Every day there's one answer about a <b>place</b>, a <b>food</b> and a piece of <b>culture</b> from Japan.</span></li>
+    <li><span>You start with one hint, and dashes show how many letters the answer has. Wrong guesses only cost <b>${WRONG_PTS} points</b>.</span></li>
+    <li><span>Reveal more hints when you're stuck. Each one lowers what that answer is worth:</span></li></ul>
+   <div class="ladder">${POINTS.map((p,i)=>`<span>${p}<small>hint ${i+1}</small></span>`).join('')}</div>
+   <p style="color:var(--mute);font-size:14px">Spelling doesn't have to be perfect. After each answer you'll see its Japanese name and a fun fact. Best score is <b style="color:var(--ink)">300</b>.</p>
+   <button class="primary" id="start">Start puzzle #${S.day}</button></section>`;
+  const b=document.getElementById('start');b.onclick=()=>{S.phase='play';save();render()};b.focus();
+}
+function streak(res){let s=0,d=todayNum;if(!res[d])d--;while(d>0&&res[d]){s++;d--}return s}
+function renderDone(){
+  const total=S.words.reduce((a,w)=>a+pts(w),0);
+  const days=store.get().days||{};const res={};for(const k in days)if(days[k].phase==='done')res[k]=days[k];
+  const all=Object.values(res).map(d=>d.words.reduce((a,w)=>a+pts(w),0));
+  const row=w=>(w.status==='ok'?'🟨'.repeat(w.hints-1)+'🟩'+'⬜'.repeat(5-w.hints):'🟥'.repeat(5))+(w.misses.length?' ✕'+w.misses.length:'');
+  const share=`JapanGuessr #${S.day} · ${total}/300\n`+S.words.map((w,i)=>`${GENRES[i].icon} ${row(w)}`).join('\n');
+  const verdict=total>=260?'Sugoi! Outstanding.':total>=200?'Yatta! Great round.':total>=120?'Not bad at all.':'Tomorrow\'s another day.';
+  app.innerHTML=`<section class="panel">
+   <p style="color:var(--mute);text-align:center">Puzzle #${S.day} · ${esc(verdict)}</p>
+   <div class="big">${total}<small> / 300</small></div>
+   <div class="done-map">${mapSvg(S.words.filter(w=>w.q.p).map(w=>[w.q.p[0],w.q.p[1],GENRES[S.words.indexOf(w)].col]),'Map of today\'s answers')}</div>
+   <div class="rows">${S.words.map((w,i)=>`<div class="row" style="--g:${GENRES[i].col}"><i>${GENRES[i].icon}</i><div class="nm">${esc(w.q.a)}<small>${w.status==='ok'?'Got it on hint '+w.hints:'Missed'}${w.misses.length?' · '+w.misses.length+' wrong guess'+(w.misses.length>1?'es':'')+' (−'+WRONG_PTS*w.misses.length+')':''}</small><div class="bar"><span style="width:${pts(w)}%"></span></div></div><b>${pts(w)}</b></div>`).join('')}</div>
+   <div class="stats"><div><strong>${all.length}</strong><span>Played</span></div><div><strong>${streak(res)}</strong><span>Streak</span></div><div><strong>${all.length?Math.max(...all):'–'}</strong><span>Best</span></div></div>
+   <pre>${esc(share)}</pre>
+   <button class="primary" id="copy">Copy result</button>
+   <p class="cd">Next puzzle in <b id="cd"></b></p></section>`;
+  document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(share);e.target.textContent='Copied ✓'}catch(_){e.target.textContent='Select the text above to copy'}};
+  const cd=document.getElementById('cd');const upd=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1),d=Math.max(0,Math.floor((m-t)/1000));cd.textContent=String(Math.floor(d/3600)).padStart(2,'0')+':'+String(Math.floor(d/60)%60).padStart(2,'0')+':'+String(d%60).padStart(2,'0');if(!d)location.reload()};upd();tick=setInterval(upd,1000);
+}
+load(Math.max(1,todayNum));
+}
+</script>
+</body>
+</html>
